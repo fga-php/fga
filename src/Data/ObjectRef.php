@@ -7,12 +7,12 @@ namespace Fga\Data;
 use InvalidArgumentException;
 use Stringable;
 
-use function mb_strlen;
-use function mb_substr;
 use function preg_match;
 use function sprintf;
+use function strlen;
 use function strpos;
 use function strrpos;
+use function substr;
 
 /**
  * A typed FGA object, used for both subjects and objects.
@@ -47,14 +47,14 @@ final readonly class ObjectRef implements Stringable
     {
         $separator = strpos($value, ':');
 
-        if ($separator === false || $separator === 0 || $separator === (mb_strlen($value) - 1)) {
+        if ($separator === false || $separator === 0 || $separator === (strlen($value) - 1)) {
             throw new InvalidArgumentException(sprintf(
                 'Invalid FGA object reference "%s"; expected "type:id".',
                 $value,
             ));
         }
 
-        return new self(mb_substr($value, 0, $separator), mb_substr($value, $separator + 1));
+        return new self(substr($value, 0, $separator), substr($value, $separator + 1));
     }
 
     public static function userset(string $type, string|int $id, string $relation): self
@@ -94,7 +94,7 @@ final readonly class ObjectRef implements Stringable
             return null;
         }
 
-        return mb_substr($this->id, $separator + 1);
+        return substr($this->id, $separator + 1);
     }
 
     public function __toString(): string
