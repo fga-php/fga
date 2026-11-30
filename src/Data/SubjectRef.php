@@ -17,6 +17,14 @@ final readonly class SubjectRef
     ) {}
 
     /**
+     * @return array{type: string, id: string}
+     */
+    public function toArray(): array
+    {
+        return ['type' => $this->type, 'id' => $this->id];
+    }
+
+    /**
      * @param array<array-key, mixed> $data
      */
     public static function fromArray(array $data): self

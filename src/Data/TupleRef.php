@@ -20,6 +20,20 @@ final readonly class TupleRef
     ) {}
 
     /**
+     * @return array<string, string>
+     */
+    public function toArray(): array
+    {
+        return [
+            'subject_type' => $this->subjectType,
+            'subject_id' => $this->subjectId,
+            'relation' => $this->relation,
+            'object_type' => $this->objectType,
+            'object_id' => $this->objectId,
+        ];
+    }
+
+    /**
      * @param array<array-key, mixed> $data
      */
     public static function fromArray(array $data): self

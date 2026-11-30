@@ -22,6 +22,33 @@ final readonly class Trace
     ) {}
 
     /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        $data = [
+            'object' => $this->object,
+            'relation' => $this->relation,
+            'truncated' => $this->truncated,
+            'node_count' => $this->nodeCount,
+        ];
+
+        if ($this->subject !== null) {
+            $data['subject'] = $this->subject;
+        }
+
+        if ($this->result !== null) {
+            $data['result'] = $this->result;
+        }
+
+        if ($this->root instanceof TraceNode) {
+            $data['root'] = $this->root->toArray();
+        }
+
+        return $data;
+    }
+
+    /**
      * @param array<array-key, mixed> $data
      */
     public static function fromArray(array $data): self

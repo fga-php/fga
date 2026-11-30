@@ -6,6 +6,7 @@ namespace Fga\Data;
 
 use Fga\Support\Hydrator;
 
+use function array_map;
 use function is_array;
 
 /**
@@ -29,6 +30,36 @@ final readonly class TraceNode
         public array $users = [],
         public ?bool $result = null,
     ) {}
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        $data = ['type' => $this->type];
+
+        if ($this->label !== null) {
+            $data['label'] = $this->label;
+        }
+
+        if ($this->evidence !== []) {
+            $data['evidence'] = array_map(static fn(TupleRef $tuple): array => $tuple->toArray(), $this->evidence);
+        }
+
+        if ($this->children !== []) {
+            $data['children'] = array_map(static fn(self $child): array => $child->toArray(), $this->children);
+        }
+
+        if ($this->users !== []) {
+            $data['users'] = array_map(static fn(SubjectRef $user): array => $user->toArray(), $this->users);
+        }
+
+        if ($this->result !== null) {
+            $data['result'] = $this->result;
+        }
+
+        return $data;
+    }
 
     /**
      * @param array<array-key, mixed> $data
