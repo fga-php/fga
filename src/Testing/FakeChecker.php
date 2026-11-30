@@ -70,6 +70,7 @@ final class FakeChecker implements Checker, AccessFilter
     public function allowAll(): self
     {
         $this->allowAll = true;
+        $this->denyAll = false;
 
         return $this;
     }
@@ -77,6 +78,7 @@ final class FakeChecker implements Checker, AccessFilter
     public function denyAll(): self
     {
         $this->denyAll = true;
+        $this->allowAll = false;
 
         return $this;
     }

@@ -56,7 +56,6 @@ final class FakeCheckerTest extends TestCase
         self::assertFalse(
             new FakeChecker()
                 ->denyAll()
-                ->allowAll()
                 ->check($this->alice, 'can_read', $this->document),
         );
     }
