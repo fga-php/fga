@@ -8,6 +8,7 @@ use Fga\Data\AccessSet;
 use Fga\Data\ListResult;
 use Fga\Data\Page;
 use Fga\Data\Trace;
+use Fga\Data\TraceNode;
 use Fga\Data\UsersetTree;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -96,6 +97,30 @@ final class DataTest extends TestCase
         self::assertSame('direct', $trace->root->children[0]->type);
         self::assertCount(1, $trace->root->users);
         self::assertSame('*', $trace->root->users[0]->id);
+    }
+
+    public function testItSerializesATraceBackToTheWireFormat(): void
+    {
+        $trace = new Trace(
+            'document:1',
+            'viewer',
+            'user:alice',
+            true,
+            new TraceNode('direct', 'direct grant', [], [], [], true),
+            false,
+            1,
+        );
+
+        $data = $trace->toArray();
+
+        self::assertSame('document:1', $data['object']);
+        self::assertSame('viewer', $data['relation']);
+        self::assertSame('user:alice', $data['subject']);
+        self::assertTrue($data['result']);
+        self::assertSame('direct', $data['root']['type']);
+        self::assertTrue($data['root']['result']);
+        self::assertFalse($data['truncated']);
+        self::assertSame(1, $data['node_count']);
     }
 
     public function testItHydratesAnEmptyTrace(): void
