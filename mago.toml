@@ -1,0 +1,100 @@
+php-version = "8.5"
+
+[source]
+paths = ["src", "tests"]
+includes = ["vendor"]
+excludes = ["var", ".composer-cache"]
+
+[formatter]
+preset = "default"
+
+[linter]
+integrations = ["php-unit"]
+
+[linter.rules]
+ambiguous-function-call = { enabled = true }
+ambiguous-constant-access = { enabled = true }
+no-fully-qualified-global-function = { enabled = true, namespaced = true }
+no-fully-qualified-global-constant = { enabled = true }
+no-fully-qualified-global-class-like = { enabled = true }
+no-redundant-use = { enabled = true }
+single-class-per-file = { enabled = true }
+excessive-parameter-list = { threshold = 9 }
+excessive-nesting = { threshold = 5 }
+cyclomatic-complexity = { threshold = 48 }
+too-many-methods = { enabled = false }
+literal-named-argument = { enabled = false }
+assertion-style = { exclude = ["tests/"] }
+no-literal-password = { exclude = ["tests/"] }
+
+[analyzer]
+strict-list-index-checks = true
+find-unused-parameters = true
+find-unused-expressions = true
+find-unused-definitions = true
+check-missing-type-hints = true
+trust-existence-checks = false
+excludes = ["tests/"]
+ignore = [
+    "mixed-assignment",
+    "redundant-type-comparison",
+    "impossible-condition",
+]
+
+[guard]
+mode = "default"
+
+[[guard.structural.rules]]
+on = "Fga\\Contracts\\**"
+must-be = ["interface"]
+reason = "Contracts contains interfaces only."
+
+[[guard.structural.rules]]
+on = "Fga\\Enums\\**"
+must-be = ["enum"]
+reason = "Enums contains backed enums only."
+
+[[guard.structural.rules]]
+on = "Fga\\Data\\**"
+target = "class"
+must-be-final = true
+must-be-readonly = true
+reason = "Data objects are immutable."
+
+[[guard.structural.rules]]
+on = "Fga\\Exceptions\\**"
+not-on = "Fga\\Exceptions\\FgaException"
+target = "class"
+must-be-final = true
+must-implement = "Fga\\Exceptions\\FgaException"
+reason = "Exceptions are final and implement the FGA marker interface."
+
+[[guard.structural.rules]]
+on = "Fga\\Support\\**"
+target = "class"
+must-be-final = true
+reason = "Support helpers are final."
+
+[[guard.structural.rules]]
+on = "Fga\\Testing\\**"
+target = "class"
+must-be-final = true
+reason = "Testing utilities are final."
+
+[guard.perimeter]
+layering = ["Fga"]
+layering-reason = "The core package is framework-agnostic."
+
+[[guard.perimeter.rules]]
+namespace = "Fga\\"
+permit = ["@self", "@native", "PHPUnit\\**"]
+reason = "Core code has no runtime dependencies."
+
+[[guard.perimeter.rules]]
+namespace = "Fga\\Tests\\"
+permit = ["@all"]
+
+[[guard.perimeter.restrictions]]
+dependency = "PHPUnit\\**"
+allow-from = ["Fga\\Testing\\", "Fga\\Tests\\"]
+reason = "PHPUnit is only allowed in testing utilities and tests."
