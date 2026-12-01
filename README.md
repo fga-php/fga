@@ -4,13 +4,13 @@ Framework-agnostic contracts and value objects for fine-grained authorization in
 
 This package defines the vocabulary shared by FGA drivers and integrations:
 
-- `Fga\Contracts\Checker` for permission checks, bulk checks, lists, explain, and expand.
-- `Fga\Contracts\AccessFilter` for filtering a query by the objects a subject can access.
-- `Fga\Data\ObjectRef` for typed objects, subjects, usersets, and wildcards.
+- `Fga\Checker` for permission checks, bulk checks, lists, explain, and expand.
+- `Fga\AccessFilter` for filtering a query by the objects a subject can access.
+- `Fga\ObjectRef` for typed objects, subjects, usersets, and wildcards.
 - Immutable request and response objects such as `Page`, `ListResult`, `ContextualTuple`, `Trace`, and `UsersetTree`.
-- `Fga\Testing\FakeChecker` for tests that must not touch a real authorization backend.
+- `Fga\FakeChecker` for tests that must not touch a real authorization backend.
 
-`fga-php/fga` has no runtime dependencies. Drivers such as
+The package uses PSL Type for wire-format validation and PSL Comparison for `ObjectRef` ordering. Drivers such as
 [`fga-php/melange`](https://github.com/fga-php/melange) implement the contracts.
 
 ## Installation
@@ -22,14 +22,13 @@ composer require fga-php/fga
 ## Usage
 
 ```php
-use Fga\Contracts\Checker;
-use Fga\Data\ObjectRef;
+use Fga;
 
-/** @var Checker $checker */
-$checker = $container->get(Checker::class);
+/** @var Fga\Checker $checker */
+$checker = $container->get(Fga\Checker::class);
 
-$alice = ObjectRef::of('user', 'alice');
-$document = ObjectRef::of('document', '123');
+$alice = Fga\ObjectRef::of('user', 'alice');
+$document = Fga\ObjectRef::of('document', '123');
 
 if ($checker->check($alice, 'can_read', $document)) {
     // ...
@@ -39,20 +38,20 @@ if ($checker->check($alice, 'can_read', $document)) {
 Usersets and wildcards use the same encoding as OpenFGA:
 
 ```php
-ObjectRef::userset('team', 'eng', 'member'); // team:eng#member
-ObjectRef::wildcard('user');                 // user:*
+Fga\ObjectRef::userset('team', 'eng', 'member'); // team:eng#member
+Fga\ObjectRef::wildcard('user');                 // user:*
 ```
 
 ## Testing
 
 ```php
-use Fga\Testing\FakeChecker;
+use Fga;
 
-$fake = (new FakeChecker())
-    ->allow(ObjectRef::of('user', 'alice'), 'can_read', ObjectRef::of('document', '123'));
+$fake = (new Fga\FakeChecker())
+    ->allow(Fga\ObjectRef::of('user', 'alice'), 'can_read', Fga\ObjectRef::of('document', '123'));
 
-$fake->check(ObjectRef::of('user', 'alice'), 'can_read', ObjectRef::of('document', '123')); // true
-$fake->assertChecked(ObjectRef::of('user', 'alice'), 'can_read', ObjectRef::of('document', '123'));
+$fake->check(Fga\ObjectRef::of('user', 'alice'), 'can_read', Fga\ObjectRef::of('document', '123')); // true
+$fake->assertChecked(Fga\ObjectRef::of('user', 'alice'), 'can_read', Fga\ObjectRef::of('document', '123'));
 ```
 
 ## License

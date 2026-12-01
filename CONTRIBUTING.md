@@ -43,6 +43,7 @@ The full matrix before a pull request is `just docker qa`.
 - Follow the Mago PER-CS formatter; run `just fmt`.
 - Keep the package dependency-free at runtime.
 - Data objects are `final readonly`; contracts are interfaces.
+- The package is flat under `src/`; helpers are plain functions in `src/functions.php`.
 - Add tests for new behavior.
 - Do not commit `composer.lock`, `vendor/`, `var/`, or `.composer-cache/`.
 

@@ -4,43 +4,39 @@ declare(strict_types=1);
 
 namespace Fga\Tests\Unit;
 
-use Fga\Data\AccessSet;
-use Fga\Data\ListResult;
-use Fga\Data\Page;
-use Fga\Data\Trace;
-use Fga\Data\TraceNode;
-use Fga\Data\UsersetTree;
+use Fga;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Psl\Type\Exception\AssertException;
 
 final class DataTest extends TestCase
 {
     public function testListResultReportsMorePages(): void
     {
-        $result = new ListResult(['a', 'b'], 'b');
+        $result = new Fga\ListResult(['a', 'b'], 'b');
 
         self::assertTrue($result->hasMore());
         self::assertFalse($result->isEmpty());
-        self::assertFalse(new ListResult([])->hasMore());
-        self::assertTrue(new ListResult([])->isEmpty());
+        self::assertFalse(new Fga\ListResult([])->hasMore());
+        self::assertTrue(new Fga\ListResult([])->isEmpty());
     }
 
     public function testPageRejectsAnInvalidLimit(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
-        new Page(0);
+        new Fga\Page(0);
     }
 
     public function testPageOfReturnsNullForNoLimit(): void
     {
-        self::assertNull(Page::of(null));
-        self::assertSame(25, Page::of(25)?->limit);
+        self::assertNull(Fga\Page::of(null));
+        self::assertSame(25, Fga\Page::of(25)?->limit);
     }
 
     public function testAccessSetCarriesSqlAndBindings(): void
     {
-        $set = new AccessSet('SELECT object_id FROM accessible_objects(?, ?, ?, ?)', [
+        $set = new Fga\AccessSet('SELECT object_id FROM accessible_objects(?, ?, ?, ?)', [
             'user',
             'alice',
             'can_read',
@@ -53,7 +49,7 @@ final class DataTest extends TestCase
 
     public function testItHydratesATrace(): void
     {
-        $trace = Trace::fromArray([
+        $trace = Fga\Trace::fromArray([
             'object' => 'document:1',
             'relation' => 'viewer',
             'subject' => 'user:alice',
@@ -101,12 +97,12 @@ final class DataTest extends TestCase
 
     public function testItSerializesATraceBackToTheWireFormat(): void
     {
-        $trace = new Trace(
+        $trace = new Fga\Trace(
             'document:1',
             'viewer',
             'user:alice',
             true,
-            new TraceNode('direct', 'direct grant', [], [], [], true),
+            new Fga\TraceNode('direct', 'direct grant', [], [], [], true),
             false,
             1,
         );
@@ -123,19 +119,16 @@ final class DataTest extends TestCase
         self::assertSame(1, $data['node_count']);
     }
 
-    public function testItHydratesAnEmptyTrace(): void
+    public function testItRejectsAMalformedTrace(): void
     {
-        $trace = Trace::fromArray([]);
+        $this->expectException(AssertException::class);
 
-        self::assertSame('', $trace->object);
-        self::assertNull($trace->result);
-        self::assertNull($trace->root);
-        self::assertFalse($trace->truncated);
+        Fga\Trace::fromArray([]);
     }
 
     public function testItHydratesAndFlattensAUsersetTree(): void
     {
-        $tree = UsersetTree::fromArray([
+        $tree = Fga\UsersetTree::fromArray([
             'root' => [
                 'name' => 'document:1#viewer',
                 'union' => [
@@ -187,12 +180,12 @@ final class DataTest extends TestCase
 
     public function testAnEmptyTreeFlattensToAnEmptyList(): void
     {
-        self::assertSame([], new UsersetTree()->flattenUsers());
+        self::assertSame([], new Fga\UsersetTree()->flattenUsers());
     }
 
     public function testItHydratesComputedAndTupleToUsersetLeaves(): void
     {
-        $tree = UsersetTree::fromArray([
+        $tree = Fga\UsersetTree::fromArray([
             'root' => [
                 'name' => 'document:1#viewer',
                 'leaf' => [
@@ -214,7 +207,7 @@ final class DataTest extends TestCase
 
     public function testItHydratesAComputedLeaf(): void
     {
-        $tree = UsersetTree::fromArray([
+        $tree = Fga\UsersetTree::fromArray([
             'root' => [
                 'name' => 'document:1#viewer',
                 'leaf' => ['computed' => ['userset' => 'document:1#editor']],

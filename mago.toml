@@ -28,6 +28,7 @@ assertion-style = { exclude = ["tests/"] }
 no-literal-password = { exclude = ["tests/"] }
 
 [analyzer]
+plugins = ["psl"]
 strict-list-index-checks = true
 find-unused-parameters = true
 find-unused-expressions = true
@@ -45,41 +46,25 @@ ignore = [
 mode = "default"
 
 [[guard.structural.rules]]
-on = "Fga\\Contracts\\**"
+on = "Fga\\Checker"
 must-be = ["interface"]
-reason = "Contracts contains interfaces only."
+reason = "Checker is an interface."
 
 [[guard.structural.rules]]
-on = "Fga\\Enums\\**"
-must-be = ["enum"]
-reason = "Enums contains backed enums only."
+on = "Fga\\AccessFilter"
+must-be = ["interface"]
+reason = "AccessFilter is an interface."
 
 [[guard.structural.rules]]
-on = "Fga\\Data\\**"
+on = "Fga\\FgaException"
+must-be = ["interface"]
+reason = "The exception marker is an interface."
+
+[[guard.structural.rules]]
+on = "Fga\\**"
 target = "class"
 must-be-final = true
-must-be-readonly = true
-reason = "Data objects are immutable."
-
-[[guard.structural.rules]]
-on = "Fga\\Exceptions\\**"
-not-on = "Fga\\Exceptions\\FgaException"
-target = "class"
-must-be-final = true
-must-implement = "Fga\\Exceptions\\FgaException"
-reason = "Exceptions are final and implement the FGA marker interface."
-
-[[guard.structural.rules]]
-on = "Fga\\Support\\**"
-target = "class"
-must-be-final = true
-reason = "Support helpers are final."
-
-[[guard.structural.rules]]
-on = "Fga\\Testing\\**"
-target = "class"
-must-be-final = true
-reason = "Testing utilities are final."
+reason = "FGA classes are final."
 
 [guard.perimeter]
 layering = ["Fga"]
@@ -87,8 +72,8 @@ layering-reason = "The core package is framework-agnostic."
 
 [[guard.perimeter.rules]]
 namespace = "Fga\\"
-permit = ["@self", "@native", "PHPUnit\\**"]
-reason = "Core code has no runtime dependencies."
+permit = ["@self", "@native", "Psl\\**", "PHPUnit\\**"]
+reason = "Core code may use PSL; PHPUnit is narrowed by a restriction."
 
 [[guard.perimeter.rules]]
 namespace = "Fga\\Tests\\"
@@ -96,5 +81,5 @@ permit = ["@all"]
 
 [[guard.perimeter.restrictions]]
 dependency = "PHPUnit\\**"
-allow-from = ["Fga\\Testing\\", "Fga\\Tests\\"]
-reason = "PHPUnit is only allowed in testing utilities and tests."
+allow-from = ["Fga\\Tests\\"]
+reason = "PHPUnit is only allowed in tests."

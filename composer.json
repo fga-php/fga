@@ -11,7 +11,9 @@
         "melange"
     ],
     "require": {
-        "php": "~8.5.0 || ~8.6.0"
+        "php": "~8.5.0 || ~8.6.0",
+        "php-standard-library/comparison": "^6.4",
+        "php-standard-library/type": "^6.4"
     },
     "require-dev": {
         "carthage-software/mago": "1.61.0",
@@ -21,7 +23,10 @@
     "autoload": {
         "psr-4": {
             "Fga\\": "src/"
-        }
+        },
+        "files": [
+            "src/functions.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {

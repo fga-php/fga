@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Flattened the package into the `Fga` namespace: `Fga\ObjectRef`, `Fga\Checker`,
+  `Fga\Trace`, and so on.
+- Replaced static support helpers with Composer-loaded functions in `src/functions.php`.
+- Adopted PSL Type for wire-format validation and PSL Comparison for `ObjectRef`.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added
