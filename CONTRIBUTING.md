@@ -49,5 +49,5 @@ The full matrix before a pull request is `just docker qa`.
 
 ## License
 
-Proprietary. By contributing, you agree that your contributions are licensed
-under the same terms as the project.
+MIT. By contributing, you agree that your contributions are licensed under
+the same terms as the project.

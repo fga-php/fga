@@ -56,4 +56,4 @@ $fake->assertChecked(Fga\ObjectRef::of('user', 'alice'), 'can_read', Fga\ObjectR
 
 ## License
 
-Proprietary. All rights reserved. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

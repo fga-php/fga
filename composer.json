@@ -2,7 +2,7 @@
     "name": "fga-php/fga",
     "description": "Framework-agnostic fine-grained authorization contracts and data objects for PHP.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "keywords": [
         "fga",
         "authorization",

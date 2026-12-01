@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- Relicensed the package under the MIT License.
 - Flattened the package into the `Fga` namespace: `Fga\ObjectRef`, `Fga\Checker`,
   `Fga\Trace`, and so on.
 - Replaced static support helpers with Composer-loaded functions in `src/functions.php`.
