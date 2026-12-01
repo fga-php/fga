@@ -18,7 +18,7 @@ use function substr;
  * A typed FGA object, used for both subjects and objects.
  *
  * Userset subjects are encoded as `type:id#relation`, and wildcards as
- * `type:*`, matching the Go and TypeScript Melange clients.
+ * `type:*`.
  */
 final readonly class ObjectRef implements Stringable
 {
