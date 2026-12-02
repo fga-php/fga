@@ -41,12 +41,25 @@ The full matrix before a pull request is `just docker qa`.
 
 - Every PHP file starts with `declare(strict_types=1);`.
 - Follow the Mago PER-CS formatter; run `just fmt`.
-- Keep the package dependency-free at runtime.
+- Keep runtime dependencies to the PSL modules that are actually used.
 - Data objects are `final readonly`; contracts are interfaces.
-- The package is flat under `src/`; helpers are plain functions in `src/functions.php`.
+- Use PSL-style modules: each type lives in its own namespace with a class and a
+  `functions.php` file. Functions are loaded by `src/bootstrap.php`.
+- Use functions for stateless constructors, parsers, predicates, transformers,
+  and serializers. Keep methods for stateful services and interface contracts.
+- Public module functions use `snake_case`; classes and interfaces use
+  `PascalCase`; methods use `camelCase`.
+- Annotate public API with `@api` and implementation details with `@internal`.
+- Use `namespace\func()` for same-module calls and `use Fga;` for sibling
+  modules.
+- Functional factories require public constructors. Put validation in the
+  constructor, not in a private factory.
+- Do not use `clone($page, [...])` from module functions: `readonly` properties
+  are `protected(set)`. Build a new object instead.
+- Tests mirror the module layout under `tests/Unit`.
 - Prefer PHP 8.4/8.5 idioms: `new Foo()->bar()`, `#[\Override]`,
-  `#[\NoDiscard]` on important results, native `array_*` helpers, and
-  `clone($this, [...])` for with-ers. Use `|>` only when it clarifies a chain.
+  `#[\NoDiscard]` on important results, native `array_*` helpers, and `|>`
+  only when it clarifies a chain.
 - Add tests for new behavior.
 - Do not commit `composer.lock`, `vendor/`, `var/`, or `.composer-cache/`.
 

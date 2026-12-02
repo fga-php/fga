@@ -4,15 +4,75 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Changed
 
-- Relicensed the package under the MIT License.
-- Adopted PHP 8.5 idioms: `#[\Override]`, `#[\NoDiscard]` on checker results,
-  `array_any()` / `array_find_key()`, first-class callables, and `Page` with-ers.
-- Flattened the package into the `Fga` namespace: `Fga\ObjectRef`, `Fga\Checker`,
-  `Fga\Trace`, and so on.
-- Replaced static support helpers with Composer-loaded functions in `src/functions.php`.
-- Adopted PSL Type for wire-format validation and PSL Comparison for `ObjectRef`.
+- Reorganized the package into PSL-style modules: each type lives in its own
+  namespace with a class and a `functions.php` module file.
+- Replaced static constructors and convenience methods with module functions,
+  such as `Fga\ObjectRef\of()` and `Fga\Page\with_after()`.
+- Added `src/bootstrap.php` and Composer `files` autoloading for module functions.
+- Moved runtime exceptions to `Fga\Exception` and the testing fake to
+  `Fga\Testing`.
+- Moved PSL Type wire shapes to the internal `Fga\Internal\Type` module.
+- Kept `Fga\Checker` and `Fga\AccessFilter` as the root contracts.
+
+### Breaking
+
+The public API is a clean break. There are no aliases or method shims.
+
+| Before | After |
+|---|---|
+| `Fga\ObjectRef` | `Fga\ObjectRef\ObjectRef` |
+| `Fga\ObjectRef::of()` | `Fga\ObjectRef\of()` |
+| `Fga\ObjectRef::parse()` | `Fga\ObjectRef\parse()` |
+| `Fga\ObjectRef::userset()` | `Fga\ObjectRef\userset()` |
+| `Fga\ObjectRef::wildcard()` | `Fga\ObjectRef\wildcard()` |
+| `->isWildcard()` | `Fga\ObjectRef\is_wildcard()` |
+| `->isUserset()` | `Fga\ObjectRef\is_userset()` |
+| `->usersetRelation()` | `Fga\ObjectRef\userset_relation()` |
+| `Fga\Page` | `Fga\Page\Page` |
+| `Fga\Page::of()` | `Fga\Page\of()` |
+| `->withAfter()` | `Fga\Page\with_after()` |
+| `->withLimit()` | `Fga\Page\with_limit()` |
+| `Fga\ListResult` | `Fga\ListResult\ListResult` |
+| `->hasMore()` | `Fga\ListResult\has_more()` |
+| `->isEmpty()` | `Fga\ListResult\is_empty()` |
+| `Fga\CheckRequest` | `Fga\Check\CheckRequest` |
+| `new CheckRequest(...)` | `Fga\Check\check_request(...)` |
+| `Fga\ContextualTuple` | `Fga\Check\ContextualTuple` |
+| `new ContextualTuple(...)` | `Fga\Check\contextual_tuple(...)` |
+| `Fga\AccessSet` | `Fga\Access\AccessSet` |
+| `new AccessSet(...)` | `Fga\Access\access_set(...)` |
+| `Fga\Trace` | `Fga\Trace\Trace` |
+| `Fga\Trace::fromArray()` | `Fga\Trace\from_array()` |
+| `->toArray()` | `Fga\Trace\to_array()` |
+| `Fga\TraceNode` | `Fga\Trace\TraceNode` |
+| `Fga\TraceNode::fromArray()` | `Fga\Trace\trace_node_from_array()` |
+| `Fga\TupleRef` | `Fga\Trace\TupleRef` |
+| `Fga\SubjectRef` | `Fga\Trace\SubjectRef` |
+| `Fga\UsersetTree` | `Fga\UsersetTree\UsersetTree` |
+| `Fga\UsersetTree::fromArray()` | `Fga\UsersetTree\from_array()` |
+| `->flattenUsers()` | `Fga\UsersetTree\flatten_users()` |
+| `Fga\UsersetTreeNode` | `Fga\UsersetTree\UsersetTreeNode` |
+| `Fga\Leaf` | `Fga\UsersetTree\Leaf` |
+| `Fga\Nodes` | `Fga\UsersetTree\Nodes` |
+| `Fga\Difference` | `Fga\UsersetTree\Difference` |
+| `Fga\Computed` | `Fga\UsersetTree\Computed` |
+| `Fga\TupleToUserset` | `Fga\UsersetTree\TupleToUserset` |
+| `Fga\Users` | `Fga\UsersetTree\Users` |
+| `Fga\FakeChecker` | `Fga\Testing\FakeChecker` |
+| `Fga\FgaException` | `Fga\Exception\FgaException` |
+| `Fga\InvalidContextualTuple` | `Fga\Exception\InvalidContextualTuple` |
+| `Fga\MissingFunction` | `Fga\Exception\MissingFunction` |
+| `Fga\MissingTuplesView` | `Fga\Exception\MissingTuplesView` |
+| `Fga\QueryFailed` | `Fga\Exception\QueryFailed` |
+| `Fga\RelationNotExposed` | `Fga\Exception\RelationNotExposed` |
+| `Fga\ResolutionTooComplex` | `Fga\Exception\ResolutionTooComplex` |
+| `Fga\UnsupportedOperation` | `Fga\Exception\UnsupportedOperation` |
+| `Fga\Checker` | stays `Fga\Checker` |
+| `Fga\AccessFilter` | stays `Fga\AccessFilter` |
 
 ## [0.1.0] - 2026-11-30
 
