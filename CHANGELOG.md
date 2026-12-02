@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file.
   namespace with a class and a `functions.php` module file.
 - Replaced static constructors and convenience methods with module functions,
   such as `Fga\ObjectRef\of()` and `Fga\Page\with_after()`.
+- Simplified module function names where the namespace already provides context:
+  `Fga\Check\request()`, `Fga\Access\set()`, `Fga\Testing\fake()`, and the
+  `Fga\Trace\node_*` / `tuple_*` / `subject_*` helpers.
 - Added `src/bootstrap.php` and Composer `files` autoloading for module functions.
 - Moved runtime exceptions to `Fga\Exception` and the testing fake to
   `Fga\Testing`.
@@ -40,18 +43,23 @@ The public API is a clean break. There are no aliases or method shims.
 | `->hasMore()` | `Fga\ListResult\has_more()` |
 | `->isEmpty()` | `Fga\ListResult\is_empty()` |
 | `Fga\CheckRequest` | `Fga\Check\CheckRequest` |
-| `new CheckRequest(...)` | `Fga\Check\check_request(...)` |
+| `new CheckRequest(...)` | `Fga\Check\request(...)` |
 | `Fga\ContextualTuple` | `Fga\Check\ContextualTuple` |
 | `new ContextualTuple(...)` | `Fga\Check\contextual_tuple(...)` |
 | `Fga\AccessSet` | `Fga\Access\AccessSet` |
-| `new AccessSet(...)` | `Fga\Access\access_set(...)` |
+| `new AccessSet(...)` | `Fga\Access\set(...)` |
 | `Fga\Trace` | `Fga\Trace\Trace` |
 | `Fga\Trace::fromArray()` | `Fga\Trace\from_array()` |
 | `->toArray()` | `Fga\Trace\to_array()` |
 | `Fga\TraceNode` | `Fga\Trace\TraceNode` |
-| `Fga\TraceNode::fromArray()` | `Fga\Trace\trace_node_from_array()` |
+| `Fga\TraceNode::fromArray()` | `Fga\Trace\node_from_array()` |
+| `Fga\TraceNode::toArray()` | `Fga\Trace\node_to_array()` |
 | `Fga\TupleRef` | `Fga\Trace\TupleRef` |
+| `Fga\TupleRef::fromArray()` | `Fga\Trace\tuple_from_array()` |
+| `Fga\TupleRef::toArray()` | `Fga\Trace\tuple_to_array()` |
 | `Fga\SubjectRef` | `Fga\Trace\SubjectRef` |
+| `Fga\SubjectRef::fromArray()` | `Fga\Trace\subject_from_array()` |
+| `Fga\SubjectRef::toArray()` | `Fga\Trace\subject_to_array()` |
 | `Fga\UsersetTree` | `Fga\UsersetTree\UsersetTree` |
 | `Fga\UsersetTree::fromArray()` | `Fga\UsersetTree\from_array()` |
 | `->flattenUsers()` | `Fga\UsersetTree\flatten_users()` |

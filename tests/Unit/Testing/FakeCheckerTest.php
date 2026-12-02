@@ -36,7 +36,7 @@ final class FakeCheckerTest extends TestCase
 
     public function testItCanBeCreatedWithTheFactoryFunction(): void
     {
-        self::assertInstanceOf(FakeChecker::class, Fga\Testing\fake_checker());
+        self::assertInstanceOf(FakeChecker::class, Fga\Testing\fake());
     }
 
     public function testItAllowsAndDeniesSpecificChecks(): void
@@ -77,8 +77,8 @@ final class FakeCheckerTest extends TestCase
         $checker = new FakeChecker()->allow($this->alice, 'can_read', $this->document);
 
         $results = $checker->checkBulk([
-            Fga\Check\check_request($this->alice, 'can_read', $this->document),
-            Fga\Check\check_request($this->alice, 'can_write', $this->document),
+            Fga\Check\request($this->alice, 'can_read', $this->document),
+            Fga\Check\request($this->alice, 'can_write', $this->document),
         ]);
 
         self::assertSame([true, false], $results);
@@ -145,7 +145,7 @@ final class FakeCheckerTest extends TestCase
 
     public function testItReturnsConfiguredAccessSets(): void
     {
-        $set = Fga\Access\access_set('SELECT object_id FROM accessible_document_can_read(?, ?)', ['user', 'alice']);
+        $set = Fga\Access\set('SELECT object_id FROM accessible_document_can_read(?, ?)', ['user', 'alice']);
         $checker = new FakeChecker()->willReturnAccessSet($this->alice, 'can_read', 'document', $set);
 
         self::assertSame($set, $checker->accessSet($this->alice, 'can_read', 'document'));

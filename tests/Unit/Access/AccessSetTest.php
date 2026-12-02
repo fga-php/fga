@@ -11,7 +11,7 @@ final class AccessSetTest extends TestCase
 {
     public function testAccessSetCarriesSqlAndBindings(): void
     {
-        $set = Fga\Access\access_set('SELECT object_id FROM accessible_objects(?, ?, ?, ?)', [
+        $set = Fga\Access\set('SELECT object_id FROM accessible_objects(?, ?, ?, ?)', [
             'user',
             'alice',
             'can_read',

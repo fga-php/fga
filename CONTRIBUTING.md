@@ -49,6 +49,10 @@ The full matrix before a pull request is `just docker qa`.
   and serializers. Keep methods for stateful services and interface contracts.
 - Public module functions use `snake_case`; classes and interfaces use
   `PascalCase`; methods use `camelCase`.
+- Omit the module name from function names when the namespace already provides
+  it: `Fga\Check\request()`, `Fga\Access\set()`, `Fga\Testing\fake()`, and
+  `Fga\Trace\node_from_array()`. Keep a type qualifier when several types share
+  a module, such as `Fga\Check\contextual_tuple()`.
 - Annotate public API with `@api` and implementation details with `@internal`.
 - Use `namespace\func()` for same-module calls and `use Fga;` for sibling
   modules.

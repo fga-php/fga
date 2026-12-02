@@ -14,7 +14,7 @@ final class CheckTest extends TestCase
         $alice = Fga\ObjectRef\of('user', 'alice');
         $document = Fga\ObjectRef\of('document', '123');
 
-        $request = Fga\Check\check_request($alice, 'can_read', $document);
+        $request = Fga\Check\request($alice, 'can_read', $document);
 
         self::assertSame($alice, $request->subject);
         self::assertSame('can_read', $request->relation);

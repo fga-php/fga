@@ -38,11 +38,14 @@ if ($checker->check($alice, 'can_read', $document)) {
 }
 ```
 
-Usersets and wildcards use the same encoding as OpenFGA:
+Object references can be built from parts or parsed from the wire format:
 
 ```php
-Fga\ObjectRef\userset('team', 'eng', 'member'); // team:eng#member
-Fga\ObjectRef\wildcard('user');                 // user:*
+Fga\ObjectRef\of('document', '123');             // document:123
+Fga\ObjectRef\parse('document:123');             // document:123
+Fga\ObjectRef\parse('team:eng#member');          // team:eng#member
+Fga\ObjectRef\userset('team', 'eng', 'member');  // team:eng#member
+Fga\ObjectRef\wildcard('user');                  // user:*
 
 Fga\ObjectRef\is_wildcard(Fga\ObjectRef\wildcard('user')); // true
 Fga\ObjectRef\is_userset(Fga\ObjectRef\userset('team', 'eng', 'member')); // true
@@ -63,8 +66,8 @@ $smaller = Fga\Page\with_limit($next, 25);
 
 ```php
 $requests = [
-    Fga\Check\check_request($alice, 'can_read', $document),
-    Fga\Check\check_request($alice, 'can_write', $document),
+    Fga\Check\request($alice, 'can_read', $document),
+    Fga\Check\request($alice, 'can_write', $document),
 ];
 
 $decisions = $checker->checkBulk($requests);
@@ -111,7 +114,7 @@ $pdo->query("SELECT * FROM documents WHERE id::text IN ({$set->sql})");
 ## Testing
 
 ```php
-$fake = Fga\Testing\fake_checker()
+$fake = Fga\Testing\fake()
     ->allow($alice, 'can_read', $document);
 
 $fake->check($alice, 'can_read', $document); // true

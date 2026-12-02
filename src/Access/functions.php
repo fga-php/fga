@@ -11,7 +11,7 @@ namespace Fga\Access;
  *
  * @api
  */
-function access_set(string $sql, array $bindings = []): AccessSet
+function set(string $sql, array $bindings = []): AccessSet
 {
     return new AccessSet($sql, $bindings);
 }

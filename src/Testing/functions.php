@@ -9,7 +9,7 @@ namespace Fga\Testing;
  *
  * @api
  */
-function fake_checker(): FakeChecker
+function fake(): FakeChecker
 {
     return new FakeChecker();
 }

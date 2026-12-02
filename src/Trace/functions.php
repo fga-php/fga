@@ -26,7 +26,7 @@ function from_array(array $data): Trace
         $data['relation'],
         $data['subject'] ?? null,
         $data['result'] ?? null,
-        is_array($root) ? namespace\trace_node_from_array($root) : null,
+        is_array($root) ? namespace\node_from_array($root) : null,
         $data['truncated'] ?? false,
         $data['node_count'] ?? 0,
     );
@@ -57,7 +57,7 @@ function to_array(Trace $trace): array
     }
 
     if ($trace->root instanceof TraceNode) {
-        $data['root'] = namespace\trace_node_to_array($trace->root);
+        $data['root'] = namespace\node_to_array($trace->root);
     }
 
     return $data;
@@ -70,16 +70,16 @@ function to_array(Trace $trace): array
  *
  * @api
  */
-function trace_node_from_array(array $data): TraceNode
+function node_from_array(array $data): TraceNode
 {
     $data = Fga\Internal\Type\trace_node()->assert($data);
 
     return new TraceNode(
         $data['type'],
         $data['label'] ?? null,
-        array_map(namespace\tuple_ref_from_array(...), $data['evidence'] ?? []),
-        array_map(namespace\trace_node_from_array(...), $data['children'] ?? []),
-        array_map(namespace\subject_ref_from_array(...), $data['users'] ?? []),
+        array_map(namespace\tuple_from_array(...), $data['evidence'] ?? []),
+        array_map(namespace\node_from_array(...), $data['children'] ?? []),
+        array_map(namespace\subject_from_array(...), $data['users'] ?? []),
         $data['result'] ?? null,
     );
 }
@@ -91,7 +91,7 @@ function trace_node_from_array(array $data): TraceNode
  *
  * @api
  */
-function trace_node_to_array(TraceNode $node): array
+function node_to_array(TraceNode $node): array
 {
     $data = ['type' => $node->type];
 
@@ -100,15 +100,15 @@ function trace_node_to_array(TraceNode $node): array
     }
 
     if ($node->evidence !== []) {
-        $data['evidence'] = array_map(namespace\tuple_ref_to_array(...), $node->evidence);
+        $data['evidence'] = array_map(namespace\tuple_to_array(...), $node->evidence);
     }
 
     if ($node->children !== []) {
-        $data['children'] = array_map(namespace\trace_node_to_array(...), $node->children);
+        $data['children'] = array_map(namespace\node_to_array(...), $node->children);
     }
 
     if ($node->users !== []) {
-        $data['users'] = array_map(namespace\subject_ref_to_array(...), $node->users);
+        $data['users'] = array_map(namespace\subject_to_array(...), $node->users);
     }
 
     if ($node->result !== null) {
@@ -125,7 +125,7 @@ function trace_node_to_array(TraceNode $node): array
  *
  * @api
  */
-function tuple_ref_from_array(array $data): TupleRef
+function tuple_from_array(array $data): TupleRef
 {
     $data = Fga\Internal\Type\tuple_ref()->assert($data);
 
@@ -145,7 +145,7 @@ function tuple_ref_from_array(array $data): TupleRef
  *
  * @api
  */
-function tuple_ref_to_array(TupleRef $tuple): array
+function tuple_to_array(TupleRef $tuple): array
 {
     return [
         'subject_type' => $tuple->subjectType,
@@ -163,7 +163,7 @@ function tuple_ref_to_array(TupleRef $tuple): array
  *
  * @api
  */
-function subject_ref_from_array(array $data): SubjectRef
+function subject_from_array(array $data): SubjectRef
 {
     $data = Fga\Internal\Type\subject_ref()->assert($data);
 
@@ -177,7 +177,7 @@ function subject_ref_from_array(array $data): SubjectRef
  *
  * @api
  */
-function subject_ref_to_array(SubjectRef $subject): array
+function subject_to_array(SubjectRef $subject): array
 {
     return ['type' => $subject->type, 'id' => $subject->id];
 }

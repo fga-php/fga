@@ -11,7 +11,7 @@ use Fga\ObjectRef\ObjectRef;
  *
  * @api
  */
-function check_request(ObjectRef $subject, string $relation, ObjectRef $object): CheckRequest
+function request(ObjectRef $subject, string $relation, ObjectRef $object): CheckRequest
 {
     return new CheckRequest($subject, $relation, $object);
 }
