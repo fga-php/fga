@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace Fga;
 
+use Fga\Check\CheckRequest;
+use Fga\Check\ContextualTuple;
+use Fga\ListResult\ListResult;
+use Fga\ObjectRef\ObjectRef;
+use Fga\Page\Page;
+use Fga\Trace\Trace;
+use Fga\UsersetTree\UsersetTree;
 use NoDiscard;
 
 /**
@@ -11,6 +18,8 @@ use NoDiscard;
  *
  * Implementations must treat a denied permission as a normal result, not an
  * exception. Exceptions describe failures of the authorization system itself.
+ *
+ * @api
  */
 interface Checker
 {

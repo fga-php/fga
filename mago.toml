@@ -56,7 +56,7 @@ must-be = ["interface"]
 reason = "AccessFilter is an interface."
 
 [[guard.structural.rules]]
-on = "Fga\\FgaException"
+on = "Fga\\Exception\\FgaException"
 must-be = ["interface"]
 reason = "The exception marker is an interface."
 

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Fga;
 
+use Fga\Access\AccessSet;
+use Fga\ObjectRef\ObjectRef;
+
 /**
  * A checker that can express "objects this subject may access" as SQL.
  *
@@ -12,6 +15,8 @@ namespace Fga;
  *     WHERE documents.id::text IN ({$set->sql})
  *
  * Bindings use positional `?` placeholders.
+ *
+ * @api
  */
 interface AccessFilter
 {
