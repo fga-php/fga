@@ -28,4 +28,18 @@ final readonly class Page
 
         return new self($limit, $after);
     }
+
+    public function withAfter(?string $after): self
+    {
+        return clone($this, ['after' => $after]);
+    }
+
+    public function withLimit(int $limit): self
+    {
+        if ($limit < 1) {
+            throw new InvalidArgumentException('The page limit must be at least 1.');
+        }
+
+        return clone($this, ['limit' => $limit]);
+    }
 }

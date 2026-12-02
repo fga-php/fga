@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - Relicensed the package under the MIT License.
+- Adopted PHP 8.5 idioms: `#[\Override]`, `#[\NoDiscard]` on checker results,
+  `array_any()` / `array_find_key()`, first-class callables, and `Page` with-ers.
 - Flattened the package into the `Fga` namespace: `Fga\ObjectRef`, `Fga\Checker`,
   `Fga\Trace`, and so on.
 - Replaced static support helpers with Composer-loaded functions in `src/functions.php`.

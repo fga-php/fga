@@ -10,6 +10,7 @@ use function array_keys;
 use function array_map;
 use function is_array;
 use function sort;
+use function strval;
 
 /**
  * The root of an OpenFGA-compatible expand response.
@@ -44,7 +45,7 @@ final readonly class UsersetTree
             $this->collect($this->root, $users);
         }
 
-        $sorted = array_map(static fn(int|string $key): string => (string) $key, array_keys($users));
+        $sorted = array_map(strval(...), array_keys($users));
         sort($sorted);
 
         return $sorted;

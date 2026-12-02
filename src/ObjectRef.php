@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Fga;
 
 use InvalidArgumentException;
+use Override;
 use Psl\Comparison;
 use Stringable;
 
@@ -75,6 +76,7 @@ final readonly class ObjectRef implements Stringable, Comparison\Comparable, Com
         return new self($type, '*');
     }
 
+    #[Override]
     public function compare(mixed $other): Comparison\Order
     {
         if (!$other instanceof self) {
@@ -90,6 +92,7 @@ final readonly class ObjectRef implements Stringable, Comparison\Comparable, Com
         return Comparison\compare($this->id, $other->id);
     }
 
+    #[Override]
     public function equals(mixed $other): bool
     {
         return $other instanceof self && $this->type === $other->type && $this->id === $other->id;
@@ -116,6 +119,7 @@ final readonly class ObjectRef implements Stringable, Comparison\Comparable, Com
         return substr($this->id, $separator + 1);
     }
 
+    #[Override]
     public function __toString(): string
     {
         return $this->type . ':' . $this->id;

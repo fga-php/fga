@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Fga;
 
+use NoDiscard;
+use Override;
 use RuntimeException;
 
+use function array_any;
+use function array_find_key;
 use function array_key_exists;
+use function array_map;
 use function count;
 use function sprintf;
 
@@ -41,8 +46,6 @@ final class FakeChecker implements Checker, AccessFilter
 
     private bool $allowAll = false;
 
-    private bool $denyAll = false;
-
     public function allow(ObjectRef $subject, string $relation, ObjectRef $object): self
     {
         $this->decisions[$this->decisionKey($subject, $relation, $object)] = true;
@@ -60,14 +63,12 @@ final class FakeChecker implements Checker, AccessFilter
     public function allowAll(): self
     {
         $this->allowAll = true;
-        $this->denyAll = false;
 
         return $this;
     }
 
     public function denyAll(): self
     {
-        $this->denyAll = true;
         $this->allowAll = false;
 
         return $this;
@@ -124,6 +125,8 @@ final class FakeChecker implements Checker, AccessFilter
         return $this;
     }
 
+    #[NoDiscard]
+    #[Override]
     public function check(ObjectRef $subject, string $relation, ObjectRef $object, array $contextualTuples = []): bool
     {
         $this->checks[] = ['subject' => $subject, 'relation' => $relation, 'object' => $object];
@@ -131,21 +134,25 @@ final class FakeChecker implements Checker, AccessFilter
         return $this->decide($subject, $relation, $object);
     }
 
+    #[NoDiscard]
+    #[Override]
     public function checkBulk(array $requests, array $contextualTuples = []): array
     {
-        $results = [];
+        $invalidIndex = array_find_key($requests, static fn(mixed $request): bool => !$request instanceof CheckRequest);
 
-        foreach ($requests as $index => $request) {
-            if (!$request instanceof CheckRequest) {
-                throw new RuntimeException(sprintf('Bulk check request %d must be a CheckRequest.', $index));
-            }
-
-            $results[$index] = $this->check($request->subject, $request->relation, $request->object, $contextualTuples);
+        if ($invalidIndex !== null) {
+            throw new RuntimeException(sprintf('Bulk check request %s must be a CheckRequest.', $invalidIndex));
         }
 
-        return $results;
+        return array_map(fn(CheckRequest $request): bool => $this->check(
+            $request->subject,
+            $request->relation,
+            $request->object,
+            $contextualTuples,
+        ), $requests);
     }
 
+    #[Override]
     public function listObjects(
         ObjectRef $subject,
         string $relation,
@@ -156,6 +163,7 @@ final class FakeChecker implements Checker, AccessFilter
         return $this->objects[$this->listKey($subject, $relation, $objectType)] ?? new ListResult([]);
     }
 
+    #[Override]
     public function listSubjects(
         ObjectRef $object,
         string $relation,
@@ -166,6 +174,7 @@ final class FakeChecker implements Checker, AccessFilter
         return $this->subjects[$this->listKey($object, $relation, $subjectType)] ?? new ListResult([]);
     }
 
+    #[Override]
     public function explain(ObjectRef $subject, string $relation, ObjectRef $object, ?int $maxNodes = null): Trace
     {
         return (
@@ -178,6 +187,7 @@ final class FakeChecker implements Checker, AccessFilter
         );
     }
 
+    #[Override]
     public function expand(
         ObjectRef $object,
         string $relation,
@@ -187,6 +197,7 @@ final class FakeChecker implements Checker, AccessFilter
         return $this->trees[$object->type . '|' . $object->id . '|' . $relation] ?? new UsersetTree();
     }
 
+    #[Override]
     public function accessSet(ObjectRef $subject, string $relation, string $objectType): AccessSet
     {
         return (
@@ -207,39 +218,43 @@ final class FakeChecker implements Checker, AccessFilter
 
     public function assertChecked(ObjectRef $subject, string $relation, ObjectRef $object): void
     {
-        foreach ($this->checks as $check) {
-            if (
+        $found = array_any(
+            $this->checks,
+            static fn(array $check): bool => (
                 $check['subject']->equals($subject)
                 && $check['relation'] === $relation
                 && $check['object']->equals($object)
-            ) {
-                return;
-            }
-        }
+            ),
+        );
 
-        throw new RuntimeException(sprintf(
-            'Expected a check of %s %s %s, but it was not recorded.',
-            $subject,
-            $relation,
-            $object,
-        ));
+        if (!$found) {
+            throw new RuntimeException(sprintf(
+                'Expected a check of %s %s %s, but it was not recorded.',
+                $subject,
+                $relation,
+                $object,
+            ));
+        }
     }
 
     public function assertNotChecked(ObjectRef $subject, string $relation, ObjectRef $object): void
     {
-        foreach ($this->checks as $check) {
-            if (
+        $found = array_any(
+            $this->checks,
+            static fn(array $check): bool => (
                 $check['subject']->equals($subject)
                 && $check['relation'] === $relation
                 && $check['object']->equals($object)
-            ) {
-                throw new RuntimeException(sprintf(
-                    'Did not expect a check of %s %s %s, but it was recorded.',
-                    $subject,
-                    $relation,
-                    $object,
-                ));
-            }
+            ),
+        );
+
+        if ($found) {
+            throw new RuntimeException(sprintf(
+                'Did not expect a check of %s %s %s, but it was recorded.',
+                $subject,
+                $relation,
+                $object,
+            ));
         }
     }
 
@@ -260,7 +275,6 @@ final class FakeChecker implements Checker, AccessFilter
         $this->accessSets = [];
         $this->checks = [];
         $this->allowAll = false;
-        $this->denyAll = false;
     }
 
     private function decide(ObjectRef $subject, string $relation, ObjectRef $object): bool
@@ -271,7 +285,7 @@ final class FakeChecker implements Checker, AccessFilter
             return $this->decisions[$key];
         }
 
-        return $this->allowAll && !$this->denyAll;
+        return $this->allowAll;
     }
 
     private function decisionKey(ObjectRef $subject, string $relation, ObjectRef $object): string

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Fga;
 
+use NoDiscard;
+
 /**
  * The authorization operations every FGA backend exposes.
  *
@@ -17,6 +19,7 @@ interface Checker
      *
      * @param list<ContextualTuple> $contextualTuples temporary tuples for this call only
      */
+    #[NoDiscard]
     public function check(ObjectRef $subject, string $relation, ObjectRef $object, array $contextualTuples = []): bool;
 
     /**
@@ -26,6 +29,7 @@ interface Checker
      * @param list<ContextualTuple> $contextualTuples
      * @return array<int, bool> the decision for each request index
      */
+    #[NoDiscard]
     public function checkBulk(array $requests, array $contextualTuples = []): array;
 
     /**

@@ -42,12 +42,19 @@ Fga\ObjectRef::userset('team', 'eng', 'member'); // team:eng#member
 Fga\ObjectRef::wildcard('user');                 // user:*
 ```
 
+Pages are immutable; use their with-ers to build the next page request:
+
+```php
+$next = new Fga\Page(100)->withAfter($cursor);
+$smaller = $next->withLimit(25);
+```
+
 ## Testing
 
 ```php
 use Fga;
 
-$fake = (new Fga\FakeChecker())
+$fake = new Fga\FakeChecker()
     ->allow(Fga\ObjectRef::of('user', 'alice'), 'can_read', Fga\ObjectRef::of('document', '123'));
 
 $fake->check(Fga\ObjectRef::of('user', 'alice'), 'can_read', Fga\ObjectRef::of('document', '123')); // true

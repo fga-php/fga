@@ -80,7 +80,7 @@ final class FakeCheckerTest extends TestCase
         $this->expectException(RuntimeException::class);
 
         /** @phpstan-ignore argument.type */
-        new Fga\FakeChecker()->checkBulk(['invalid']);
+        (void) new Fga\FakeChecker()->checkBulk(['invalid']);
     }
 
     public function testItReturnsConfiguredLists(): void
@@ -159,7 +159,7 @@ final class FakeCheckerTest extends TestCase
             self::assertStringContainsString('Expected a check', $exception->getMessage());
         }
 
-        $checker->check($this->alice, 'can_read', $this->document);
+        (void) $checker->check($this->alice, 'can_read', $this->document);
 
         $this->expectException(RuntimeException::class);
         $checker->assertNotChecked($this->alice, 'can_read', $this->document);

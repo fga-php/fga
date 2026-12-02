@@ -34,6 +34,28 @@ final class DataTest extends TestCase
         self::assertSame(25, Fga\Page::of(25)?->limit);
     }
 
+    public function testPageWithersReturnModifiedCopies(): void
+    {
+        $page = new Fga\Page(10, 'a');
+
+        $after = $page->withAfter('b');
+        self::assertNotSame($page, $after);
+        self::assertSame('b', $after->after);
+        self::assertSame(10, $after->limit);
+
+        $limited = $page->withLimit(25);
+        self::assertNotSame($page, $limited);
+        self::assertSame(25, $limited->limit);
+        self::assertSame('a', $limited->after);
+    }
+
+    public function testWithLimitRejectsAnInvalidLimit(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Fga\Page(10)->withLimit(0);
+    }
+
     public function testAccessSetCarriesSqlAndBindings(): void
     {
         $set = new Fga\AccessSet('SELECT object_id FROM accessible_objects(?, ?, ?, ?)', [
