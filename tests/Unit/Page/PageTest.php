@@ -5,44 +5,58 @@ declare(strict_types=1);
 namespace Fga\Tests\Unit\Page;
 
 use Fga;
-use Fga\Page\Page;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 final class PageTest extends TestCase
 {
-    public function testPageRejectsAnInvalidLimit(): void
+    public function testItCreatesAPageRequest(): void
+    {
+        $page = Fga\Page\request('cursor', 25, ['sort' => 'name']);
+
+        self::assertSame('cursor', $page->cursor);
+        self::assertSame(25, $page->limit);
+        self::assertSame(['sort' => 'name'], $page->properties);
+    }
+
+    public function testItAllowsNoPagination(): void
+    {
+        $page = Fga\Page\request();
+
+        self::assertNull($page->cursor);
+        self::assertNull($page->limit);
+    }
+
+    public function testItRejectsANegativeLimit(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
-        new Page(0);
+        Fga\Page\request(limit: -1);
     }
 
-    public function testPageOfReturnsNullForNoLimit(): void
+    public function testItCreatesPageInfo(): void
     {
-        self::assertNull(Fga\Page\of(null));
-        self::assertSame(25, Fga\Page\of(25)?->limit);
+        $page = Fga\Page\info('next', 10, 100, ['estimated' => false]);
+
+        self::assertSame('next', $page->nextCursor);
+        self::assertSame(10, $page->count);
+        self::assertSame(100, $page->total);
+        self::assertSame(['estimated' => false], $page->properties);
+        self::assertTrue(Fga\Page\has_more($page));
+        self::assertFalse(Fga\Page\has_more(Fga\Page\info('')));
     }
 
-    public function testPageWithersReturnModifiedCopies(): void
-    {
-        $page = new Page(10, 'a');
-
-        $after = Fga\Page\with_after($page, 'b');
-        self::assertNotSame($page, $after);
-        self::assertSame('b', $after->after);
-        self::assertSame(10, $after->limit);
-
-        $limited = Fga\Page\with_limit($page, 25);
-        self::assertNotSame($page, $limited);
-        self::assertSame(25, $limited->limit);
-        self::assertSame('a', $limited->after);
-    }
-
-    public function testWithLimitRejectsAnInvalidLimit(): void
+    public function testItRejectsNegativeCounts(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
-        Fga\Page\with_limit(new Page(10), 0);
+        Fga\Page\info('next', -1);
+    }
+
+    public function testItRejectsNegativeTotals(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        Fga\Page\info('next', total: -1);
     }
 }

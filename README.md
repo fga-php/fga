@@ -4,17 +4,14 @@ Framework-agnostic contracts and value objects for fine-grained authorization in
 
 This package defines the vocabulary shared by FGA drivers and integrations:
 
-- `Fga\Checker` for permission checks, bulk checks, lists, explain, and expand.
-- `Fga\AccessFilter` for filtering a query by the objects a subject can access.
-- `Fga\ObjectRef\ObjectRef` for typed objects, subjects, usersets, and wildcards.
-- Immutable request and response objects such as `Fga\Page\Page`,
-  `Fga\ListResult\ListResult`, `Fga\Check\ContextualTuple`, `Fga\Trace\Trace`,
-  and `Fga\UsersetTree\UsersetTree`.
-- `Fga\Testing\FakeChecker` for tests that must not touch a real authorization backend.
+- `Fga\Evaluator` for single and batch authorization evaluations.
+- Optional capability contracts for search, explain, expand, and SQL access filters.
+- Immutable request and response objects such as `Fga\Evaluation\EvaluationRequest`,
+  `Fga\Decision`, `Fga\Page\PageRequest`, and `Fga\Options\RequestOptions`.
+- `Fga\Testing\FakeEvaluator` for tests that must not touch a real authorization backend.
 
-The package uses PSL Type for wire-format validation and PSL Comparison for
-`ObjectRef` ordering. Drivers such as
-[`fga-php/melange`](https://github.com/fga-php/melange) implement the contracts.
+The model is backend-neutral. Melange, OpenFGA, and an AuthZEN adapter can all implement
+the same contracts without forcing their vendor-specific features into the core API.
 
 ## Installation
 
@@ -27,131 +24,176 @@ composer require fga-php/fga
 ```php
 use Fga;
 
-/** @var Fga\Checker $checker */
-$checker = $container->get(Fga\Checker::class);
+$alice = Fga\Subject\of('user', 'alice');
+$document = Fga\Resource\of('document', '123');
+$read = Fga\Action\of('can_read');
 
-$alice = Fga\ObjectRef\of('user', 'alice');
-$document = Fga\ObjectRef\of('document', '123');
+/** @var Fga\Evaluator $evaluator */
+$decision = $evaluator->evaluate(
+    Fga\Evaluation\request($alice, $read, $document),
+);
 
-if ($checker->check($alice, 'can_read', $document)) {
+if ($decision->decision) {
     // ...
 }
 ```
 
-Object references can be built from parts or parsed from the wire format:
+`Decision::$context` carries reasons, obligations, or other information supplied by the
+driver.
+
+## Subjects, resources, and actions
 
 ```php
-Fga\ObjectRef\of('document', '123');             // document:123
-Fga\ObjectRef\parse('document:123');             // document:123
-Fga\ObjectRef\parse('team:eng#member');          // team:eng#member
-Fga\ObjectRef\userset('team', 'eng', 'member');  // team:eng#member
-Fga\ObjectRef\wildcard('user');                  // user:*
+Fga\Subject\of('user', 'alice');
+Fga\Subject\parse('user:alice');
+Fga\Subject\userset('team', 'eng', 'member'); // team:eng#member
+Fga\Subject\wildcard('user');                  // user:*
+Fga\Subject\type('user');                      // subject search filter
 
-Fga\ObjectRef\is_wildcard(Fga\ObjectRef\wildcard('user')); // true
-Fga\ObjectRef\is_userset(Fga\ObjectRef\userset('team', 'eng', 'member')); // true
-Fga\ObjectRef\userset_relation(Fga\ObjectRef\userset('team', 'eng', 'member')); // member
+Fga\Resource\of('document', '123');
+Fga\Resource\parse('document:123');
+Fga\Resource\type('document');                 // resource search filter
+
+Fga\Action\of('can_read');
 ```
 
-Pages are immutable; the module functions build modified copies:
+Usersets and wildcards are encoded in the subject identifier, matching the OpenFGA wire
+format.
+
+## Batch evaluations
 
 ```php
-$page = Fga\Page\of(100);
-$next = Fga\Page\with_after($page, $cursor);
-$smaller = Fga\Page\with_limit($next, 25);
+$result = $evaluator->evaluateAll(
+    Fga\Evaluation\batch(
+        [
+            Fga\Evaluation\of($alice, $read, $document),
+            Fga\Evaluation\of($alice, Fga\Action\of('can_write'), $document),
+        ],
+        semantic: Fga\Evaluation\EvaluationsSemantic::DenyOnFirstDeny,
+    ),
+);
 ```
 
-`Fga\Page\of(null)` returns `null`, which means "no limit".
+`ExecuteAll` returns every decision. `DenyOnFirstDeny` and `PermitOnFirstPermit` return a
+truncated list at the short-circuit point.
 
-## Checks and lists
+## Contextual tuples
 
 ```php
-$requests = [
-    Fga\Check\request($alice, 'can_read', $document),
-    Fga\Check\request($alice, 'can_write', $document),
-];
+$options = Fga\Options\of(
+    contextualTuples: [
+        Fga\Options\contextual_tuple($alice, 'editor', $document),
+    ],
+);
 
-$decisions = $checker->checkBulk($requests);
-
-$result = $checker->listObjects($alice, 'can_read', 'document', $page);
-
-if (Fga\ListResult\has_more($result)) {
-    $next = Fga\ListResult\of($result->ids, $result->nextCursor);
-}
+$decision = $evaluator->evaluate(
+    Fga\Evaluation\request($alice, $read, $document, options: $options),
+);
 ```
 
-Contextual tuples are built with `Fga\Check\contextual_tuple()`:
+Contextual tuples are a first-class FGA feature. Drivers that do not support them must
+throw `Fga\Exception\UnsupportedOperation` instead of silently ignoring them.
+
+## Driver-specific options
+
+`RequestOptions::$extensions` is a string-keyed array of
+`Fga\Options\RequestExtension` objects. A driver reads and validates its own key.
 
 ```php
-$allowed = $checker->check($alice, 'can_read', $document, [
-    Fga\Check\contextual_tuple(
-        $alice,
-        'ip_allowed',
-        Fga\ObjectRef\of('network', 'office'),
+$options = Fga\Options\of(extensions: [
+    'openfga' => new OpenFga\Options(
+        consistency: OpenFga\Consistency::HigherConsistency,
     ),
 ]);
 ```
 
+Vendor-specific settings such as OpenFGA consistency or authorization model IDs do not
+belong in the common contract.
+
+## Search
+
+Drivers may implement one or more search capabilities:
+
+```php
+if ($evaluator instanceof Fga\ResourceSearcher) {
+    $result = $evaluator->searchResources(
+        Fga\Search\resource_request(
+            subject: $alice,
+            action: $read,
+            resource: Fga\Resource\type('document'),
+            page: Fga\Page\request(limit: 50),
+        ),
+    );
+
+    foreach ($result->results as $resource) {
+        echo $resource->id;
+    }
+}
+```
+
+- `Fga\SubjectSearcher`
+- `Fga\ResourceSearcher`
+- `Fga\ActionSearcher`
+
+Pagination uses `Fga\Page\PageRequest` and `Fga\Page\PageInfo`. An empty
+`PageInfo::$nextCursor` means the end of the result set.
+
 ## Explain and expand
 
 ```php
-$trace = $checker->explain($alice, 'can_read', $document);
-$wire = Fga\Trace\to_array($trace);
+if ($evaluator instanceof Fga\Explainer) {
+    $trace = $evaluator->explain(
+        Fga\Evaluation\request($alice, $read, $document),
+    );
+}
 
-$trace = Fga\Trace\from_array($wire);
-$users = Fga\UsersetTree\flatten_users($checker->expand($document, 'can_read'));
+if ($evaluator instanceof Fga\Expander) {
+    $tree = $evaluator->expand(
+        Fga\Expand\request($document, $read),
+    );
+}
 ```
 
 ## Access filters
 
-Checkers that implement `Fga\AccessFilter` can express an access query as SQL:
+Evaluators that implement `Fga\AccessFilter` can express an access query as SQL:
 
 ```php
-$set = $checker->accessSet($alice, 'can_read', 'document');
+$set = $evaluator->accessSet(
+    $alice,
+    $read,
+    Fga\Resource\type('document'),
+);
 
-$pdo->query("SELECT * FROM documents WHERE id::text IN ({$set->sql})");
+$pdo->query("SELECT * FROM documents WHERE id::text IN ({$set->sql})", $set->bindings);
 ```
 
 ## Testing
 
 ```php
 $fake = Fga\Testing\fake()
-    ->allow($alice, 'can_read', $document);
+    ->allow($alice, $read, $document);
 
-$fake->check($alice, 'can_read', $document); // true
-$fake->assertChecked($alice, 'can_read', $document);
+$fake->evaluate(Fga\Evaluation\request($alice, $read, $document))->decision; // true
+$fake->assertEvaluated($alice, $read, $document);
 ```
+
+`FakeEvaluator` implements every capability contract, records evaluations, and can be
+configured with search results, explain traces, expand trees, and access sets.
 
 ## Functional API
 
-Stateless operations are plain functions grouped by module. Stateful services
-such as `Fga\Checker` and the `FakeChecker` builder keep their methods.
-
-You can import the module namespace once:
+Stateless operations are plain functions grouped by module. Stateful services such as
+`Fga\Evaluator` keep their methods.
 
 ```php
 use Fga;
 
-$alice = Fga\ObjectRef\of('user', 'alice');
-$isWildcard = Fga\ObjectRef\is_wildcard($alice);
+$alice = Fga\Subject\of('user', 'alice');
+$isWildcard = Fga\Subject\is_wildcard($alice);
 ```
 
-Or import individual functions:
-
-```php
-use Fga\ObjectRef\ObjectRef;
-use function Fga\ObjectRef\of;
-use function Fga\ObjectRef\is_wildcard;
-
-$alice = of('user', 'alice');
-$isWildcard = is_wildcard($alice);
-```
-
-The functions work well with pipes:
-
-```php
-$hasMore = $result |> Fga\ListResult\has_more(...);
-$isWildcard = $alice |> Fga\ObjectRef\is_wildcard(...);
-```
+Each module has a `functions.php` file loaded by Composer.
 
 All package exceptions implement `Fga\Exception\FgaException`.
 

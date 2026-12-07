@@ -4,6 +4,33 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
+### Changed
+
+- Replaced `Fga\Checker` with `Fga\Evaluator`, with `evaluate()` and `evaluateAll()`
+  returning `Decision` and `EvaluationsResult` objects.
+- Replaced `Fga\ObjectRef` with `Fga\Subject` and `Fga\Resource`; usersets and wildcards
+  are now subject helpers.
+- Added `Fga\Action`, `Fga\Evaluation`, `Fga\Options\RequestOptions`, and
+  `Fga\Options\ContextualTuple` as first-class FGA concepts.
+- Added the `SubjectSearcher`, `ResourceSearcher`, `ActionSearcher`, `Explainer`,
+  `Expander`, and `AccessFilter` capability contracts.
+- Added `Fga\Page\PageRequest` and `Fga\Page\PageInfo` for cursor pagination.
+- Added `Fga\Testing\FakeEvaluator` and renamed the testing factory to
+  `Fga\Testing\fake()`.
+- Added driver-specific request extensions through
+  `Fga\Options\RequestExtension`.
+
+### Removed
+
+- `Fga\Checker`
+- `Fga\ObjectRef\ObjectRef`
+- `Fga\Check\CheckRequest`, `Fga\Check\ContextualTuple`, and the `Fga\Check` module
+- `Fga\ListResult\ListResult` and the `Fga\ListResult` module
+- `Fga\Page\Page` and its cursor helper functions
+- `Fga\Testing\FakeChecker`
+
 ## [0.2.0] - 2026-12-02
 
 ### Changed

@@ -12,7 +12,6 @@
     ],
     "require": {
         "php": "~8.5.0 || ~8.6.0",
-        "php-standard-library/comparison": "^6.4",
         "php-standard-library/type": "^6.4"
     },
     "require-dev": {
@@ -63,7 +62,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

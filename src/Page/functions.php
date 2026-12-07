@@ -5,35 +5,35 @@ declare(strict_types=1);
 namespace Fga\Page;
 
 /**
- * Create a page, or no page when the limit is null.
+ * Create a page request.
+ *
+ * @param array<string, mixed> $properties
  *
  * @api
  */
-function of(?int $limit, ?string $after = null): ?Page
+function request(?string $cursor = null, ?int $limit = null, array $properties = []): PageRequest
 {
-    if ($limit === null) {
-        return null;
-    }
-
-    return new Page($limit, $after);
+    return new PageRequest($cursor, $limit, $properties);
 }
 
 /**
- * Return a copy of the page with a new cursor.
+ * Create page metadata.
+ *
+ * @param array<string, mixed> $properties
  *
  * @api
  */
-function with_after(Page $page, ?string $after): Page
+function info(string $nextCursor, ?int $count = null, ?int $total = null, array $properties = []): PageInfo
 {
-    return new Page($page->limit, $after);
+    return new PageInfo($nextCursor, $count, $total, $properties);
 }
 
 /**
- * Return a copy of the page with a new limit.
+ * Whether another page is available.
  *
  * @api
  */
-function with_limit(Page $page, int $limit): Page
+function has_more(PageInfo $page): bool
 {
-    return new Page($limit, $page->after);
+    return $page->nextCursor !== '';
 }

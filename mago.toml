@@ -46,9 +46,9 @@ ignore = [
 mode = "default"
 
 [[guard.structural.rules]]
-on = "Fga\\Checker"
+on = "Fga\\Evaluator"
 must-be = ["interface"]
-reason = "Checker is an interface."
+reason = "Evaluator is an interface."
 
 [[guard.structural.rules]]
 on = "Fga\\AccessFilter"
