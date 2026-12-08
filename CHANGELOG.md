@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-08
+
 ### Changed
 
 - Refined PHPDoc types for non-empty identifiers and action names, non-negative pagination
