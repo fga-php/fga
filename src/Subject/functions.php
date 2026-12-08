@@ -10,11 +10,12 @@ use InvalidArgumentException;
 use function sprintf;
 use function strlen;
 use function strpos;
-use function strrpos;
 use function substr;
 
 /**
  * Create a subject from a type and identifier.
+ *
+ * Identifiers containing `#` are validated as usersets.
  *
  * @param array<string, mixed> $properties
  *
@@ -22,11 +23,13 @@ use function substr;
  */
 function of(string $type, string|int $id, array $properties = []): Subject
 {
-    return new Subject(Fga\Internal\Validation\type($type), Fga\Internal\Validation\id($id), $properties);
+    return new Subject(Fga\Internal\Validation\type($type), Fga\Internal\Validation\subject_id($id), $properties);
 }
 
 /**
  * Parse a `type:id` subject reference.
+ *
+ * Userset suffixes are validated as `id#relation`.
  *
  * @param array<string, mixed> $properties
  *
@@ -42,7 +45,7 @@ function parse(string $value, array $properties = []): Subject
 
     return new Subject(
         Fga\Internal\Validation\type(substr($value, 0, $separator)),
-        Fga\Internal\Validation\id(substr($value, $separator + 1)),
+        Fga\Internal\Validation\subject_id(substr($value, $separator + 1)),
         $properties,
     );
 }
@@ -62,6 +65,8 @@ function type(string $type, array $properties = []): SubjectType
 /**
  * Create a userset subject (`type:id#relation`).
  *
+ * The object ID cannot be empty, contain `#`, or be `*`.
+ *
  * @param array<string, mixed> $properties
  *
  * @api
@@ -70,7 +75,7 @@ function userset(string $type, string|int $id, string $relation, array $properti
 {
     return new Subject(
         Fga\Internal\Validation\type($type),
-        Fga\Internal\Validation\id($id) . '#' . Fga\Internal\Validation\relation($relation),
+        Fga\Internal\Validation\userset_id($id, $relation),
         $properties,
     );
 }
@@ -112,15 +117,11 @@ function is_userset(Subject $subject): bool
 /**
  * The userset relation encoded in the identifier, if any.
  *
+ * Returns `null` for plain, wildcard, or malformed identifiers.
+ *
  * @api
  */
 function userset_relation(Subject $subject): ?string
 {
-    $separator = strrpos($subject->id, '#');
-
-    if ($separator === false) {
-        return null;
-    }
-
-    return substr($subject->id, $separator + 1);
+    return Fga\Internal\Validation\userset_relation_from_id($subject->id);
 }

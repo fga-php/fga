@@ -10,6 +10,10 @@ All notable changes to this project will be documented in this file.
   correctly instead of unioning every branch and ignoring the subtract side. The helper
   documents that wildcard/userset subjects are compared literally and that computed or
   tuple-to-userset leaves are not resolved.
+- `Fga\Subject\of()`, `Fga\Subject\parse()`, and `Fga\Subject\userset()` now reject
+  malformed userset references, including empty object IDs or relations, multiple
+  separators, invalid relation names, and wildcard object IDs.
+  `Fga\Subject\userset_relation()` now returns `null` for malformed identifiers.
 
 ## [0.3.1] - 2026-12-08
 

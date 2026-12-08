@@ -10,6 +10,10 @@ use Psl\Type\Exception\CoercionException;
 
 use function preg_match;
 use function sprintf;
+use function str_contains;
+use function strlen;
+use function strpos;
+use function substr;
 
 use const PHP_INT_MAX;
 
@@ -59,6 +63,14 @@ function id(string|int $id): string
 
 /**
  * @internal
+ */
+function valid_relation(string $relation): bool
+{
+    return preg_match('/\A[A-Za-z0-9_.-]+\z/', $relation) === 1;
+}
+
+/**
+ * @internal
  *
  * @return non-empty-string
  */
@@ -66,11 +78,74 @@ function relation(string $relation): string
 {
     $relation = namespace\non_empty_string($relation, sprintf('Invalid FGA relation "%s".', $relation));
 
-    if (preg_match('/\A[A-Za-z0-9_.-]+\z/', $relation) !== 1) {
+    if (!namespace\valid_relation($relation)) {
         throw new InvalidArgumentException(sprintf('Invalid FGA relation "%s".', $relation));
     }
 
     return $relation;
+}
+
+/**
+ * @internal
+ *
+ * The relation encoded in a `type:id#relation` subject identifier, if valid.
+ */
+function userset_relation_from_id(string $id): ?string
+{
+    $separator = strpos($id, '#');
+
+    if ($separator === false || $separator === 0 || $separator === (strlen($id) - 1)) {
+        return null;
+    }
+
+    if (strpos($id, '#', $separator + 1) !== false) {
+        return null;
+    }
+
+    $objectId = substr($id, 0, $separator);
+    $relation = substr($id, $separator + 1);
+
+    if ($objectId === '*' || !namespace\valid_relation($relation)) {
+        return null;
+    }
+
+    return $relation;
+}
+
+/**
+ * @internal
+ *
+ * @return non-empty-string
+ */
+function subject_id(string|int $id): string
+{
+    $id = namespace\id($id);
+
+    if (!str_contains($id, '#')) {
+        return $id;
+    }
+
+    if (namespace\userset_relation_from_id($id) === null) {
+        throw new InvalidArgumentException(sprintf('Invalid FGA userset reference "%s".', $id));
+    }
+
+    return $id;
+}
+
+/**
+ * @internal
+ *
+ * @return non-empty-string
+ */
+function userset_id(string|int $id, string $relation): string
+{
+    $id = namespace\id($id);
+
+    if ($id === '*' || str_contains($id, '#')) {
+        throw new InvalidArgumentException(sprintf('Invalid FGA userset object ID "%s".', $id));
+    }
+
+    return $id . '#' . namespace\relation($relation);
 }
 
 /**

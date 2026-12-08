@@ -58,7 +58,9 @@ Fga\Action\of('can_read');
 ```
 
 Usersets and wildcards are encoded in the subject identifier, matching the OpenFGA wire
-format.
+format. Userset identifiers are validated as `type:id#relation`: the object ID and relation
+must both be non-empty, the object ID cannot contain `#` or be `*`, and the relation must be
+a valid FGA relation.
 
 ## Batch evaluations
 
