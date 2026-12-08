@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- `Fga\UsersetTree\flatten_users()` now evaluates intersection and difference nodes
+  correctly instead of unioning every branch and ignoring the subtract side. The helper
+  documents that wildcard/userset subjects are compared literally and that computed or
+  tuple-to-userset leaves are not resolved.
+
 ## [0.3.1] - 2026-12-08
 
 ### Changed

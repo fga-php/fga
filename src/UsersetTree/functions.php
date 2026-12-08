@@ -7,6 +7,8 @@ namespace Fga\UsersetTree;
 use Fga;
 use Psl\Type;
 
+use function array_diff_key;
+use function array_intersect_key;
 use function array_keys;
 use function array_map;
 use function is_array;
@@ -29,7 +31,14 @@ function from_array(array $data): UsersetTree
 }
 
 /**
- * Collect every direct user entry without chasing computed or TTU pointers.
+ * Evaluate a userset tree into the direct subject strings it grants.
+ *
+ * Union, intersection, and difference nodes are evaluated as set operations over
+ * the literal subject strings in the tree. Computed and tuple-to-userset leaves
+ * are not resolved, and wildcard or userset subjects are returned as opaque
+ * strings. Truncated leaf user lists remain truncated.
+ *
+ * This helper is not an authorization check; use `Fga\Evaluator` for decisions.
  *
  * @return list<non-empty-string>
  *
@@ -37,37 +46,65 @@ function from_array(array $data): UsersetTree
  */
 function flatten_users(UsersetTree $tree): array
 {
-    $users = [];
+    /**
+     * @return array<non-empty-string, true>
+     */
+    $evaluate = static function (?UsersetTreeNode $node) use (&$evaluate): array {
+        if (!$node instanceof UsersetTreeNode) {
+            return [];
+        }
 
-    $collect = static function (UsersetTreeNode $node) use (&$collect, &$users): void {
         if ($node->leaf?->users instanceof Users) {
+            /** @var array<non-empty-string, true> $users */
+            $users = [];
+
             foreach ($node->leaf->users->users as $user) {
-                $users[$user] = $user;
+                $users[$user] = true;
             }
+
+            return $users;
         }
 
         if ($node->union instanceof Nodes) {
+            /** @var array<non-empty-string, true> $users */
+            $users = [];
+
             foreach ($node->union->nodes as $child) {
-                $collect($child);
+                $users += $evaluate($child);
             }
+
+            return $users;
         }
 
         if ($node->intersection instanceof Nodes) {
+            /** @var array<non-empty-string, true> $users */
+            $users = [];
+            $first = true;
+
             foreach ($node->intersection->nodes as $child) {
-                $collect($child);
+                $childUsers = $evaluate($child);
+
+                if ($first) {
+                    $users = $childUsers;
+                    $first = false;
+
+                    continue;
+                }
+
+                $users = array_intersect_key($users, $childUsers);
             }
+
+            return $users;
         }
 
-        if ($node->difference?->base instanceof UsersetTreeNode) {
-            $collect($node->difference->base);
+        if ($node->difference instanceof Difference) {
+            return array_diff_key($evaluate($node->difference->base), $evaluate($node->difference->subtract));
         }
+
+        return [];
     };
 
-    if ($tree->root instanceof UsersetTreeNode) {
-        $collect($tree->root);
-    }
-
-    $sorted = array_map(strval(...), array_keys($users));
+    $sorted = array_map(strval(...), array_keys($evaluate($tree->root)));
     sort($sorted);
 
     return Type\vec(Type\non_empty_string())->assert($sorted);

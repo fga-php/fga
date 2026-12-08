@@ -151,8 +151,17 @@ if ($evaluator instanceof Fga\Expander) {
     $tree = $evaluator->expand(
         Fga\Expand\request($document, $read),
     );
+
+    $subjects = Fga\UsersetTree\flatten_users($tree);
 }
 ```
+
+`flatten_users()` evaluates the tree and returns a sorted list of direct subject strings.
+Union, intersection, and difference nodes are evaluated as set operations over those literal
+strings. It does not resolve `computed` or `tuple_to_userset` leaves, and it treats wildcard
+or userset subjects such as `user:*` and `team:eng#member` as opaque strings rather than
+expanding them. Truncated leaf lists remain truncated. The helper is not an authorization
+check; use `Fga\Evaluator` for decisions.
 
 ## Access filters
 
