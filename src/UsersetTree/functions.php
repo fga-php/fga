@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Fga\UsersetTree;
 
 use Fga;
+use Psl\Type;
 
 use function array_keys;
 use function array_map;
@@ -15,7 +16,7 @@ use function strval;
 /**
  * Hydrate a userset tree from the wire format.
  *
- * @param array<array-key, mixed> $data
+ * @param array<string, mixed> $data
  *
  * @api
  */
@@ -30,7 +31,7 @@ function from_array(array $data): UsersetTree
 /**
  * Collect every direct user entry without chasing computed or TTU pointers.
  *
- * @return list<string>
+ * @return list<non-empty-string>
  *
  * @api
  */
@@ -69,13 +70,13 @@ function flatten_users(UsersetTree $tree): array
     $sorted = array_map(strval(...), array_keys($users));
     sort($sorted);
 
-    return $sorted;
+    return Type\vec(Type\non_empty_string())->assert($sorted);
 }
 
 /**
  * Hydrate a userset tree node from the wire format.
  *
- * @param array<array-key, mixed> $data
+ * @param array<string, mixed> $data
  *
  * @api
  */
@@ -99,7 +100,7 @@ function node_from_array(array $data): UsersetTreeNode
 /**
  * Hydrate a userset tree leaf from the wire format.
  *
- * @param array<array-key, mixed> $data
+ * @param array<string, mixed> $data
  *
  * @api
  */
@@ -120,7 +121,7 @@ function leaf_from_array(array $data): Leaf
 /**
  * Hydrate a union/intersection envelope from the wire format.
  *
- * @param array<array-key, mixed> $data
+ * @param array<string, mixed> $data
  *
  * @api
  */
@@ -134,7 +135,7 @@ function nodes_from_array(array $data): Nodes
 /**
  * Hydrate a difference from the wire format.
  *
- * @param array<array-key, mixed> $data
+ * @param array<string, mixed> $data
  *
  * @api
  */
@@ -153,7 +154,7 @@ function difference_from_array(array $data): Difference
 /**
  * Hydrate a computed pointer from the wire format.
  *
- * @param array<array-key, mixed> $data
+ * @param array<string, mixed> $data
  *
  * @api
  */
@@ -167,7 +168,7 @@ function computed_from_array(array $data): Computed
 /**
  * Hydrate a tuple-to-userset pointer from the wire format.
  *
- * @param array<array-key, mixed> $data
+ * @param array<string, mixed> $data
  *
  * @api
  */
@@ -184,7 +185,7 @@ function tuple_to_userset_from_array(array $data): TupleToUserset
 /**
  * Hydrate direct users from the wire format.
  *
- * @param array<array-key, mixed> $data
+ * @param array<string, mixed> $data
  *
  * @api
  */

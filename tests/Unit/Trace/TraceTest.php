@@ -90,4 +90,15 @@ final class TraceTest extends TestCase
 
         Fga\Trace\from_array([]);
     }
+
+    public function testItRejectsANegativeNodeCount(): void
+    {
+        $this->expectException(AssertException::class);
+
+        Fga\Trace\from_array([
+            'object' => 'document:1',
+            'relation' => 'viewer',
+            'node_count' => -1,
+        ]);
+    }
 }

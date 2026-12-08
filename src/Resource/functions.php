@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fga\Resource;
 
+use Fga;
 use InvalidArgumentException;
 
 use function sprintf;
@@ -20,7 +21,7 @@ use function substr;
  */
 function of(string $type, string|int $id, array $properties = []): Resource
 {
-    return new Resource($type, (string) $id, $properties);
+    return new Resource(Fga\Internal\Validation\type($type), Fga\Internal\Validation\id($id), $properties);
 }
 
 /**
@@ -38,7 +39,11 @@ function parse(string $value, array $properties = []): Resource
         throw new InvalidArgumentException(sprintf('Invalid FGA resource reference "%s"; expected "type:id".', $value));
     }
 
-    return new Resource(substr($value, 0, $separator), substr($value, $separator + 1), $properties);
+    return new Resource(
+        Fga\Internal\Validation\type(substr($value, 0, $separator)),
+        Fga\Internal\Validation\id(substr($value, $separator + 1)),
+        $properties,
+    );
 }
 
 /**
@@ -50,5 +55,5 @@ function parse(string $value, array $properties = []): Resource
  */
 function type(string $type, array $properties = []): ResourceType
 {
-    return new ResourceType($type, $properties);
+    return new ResourceType(Fga\Internal\Validation\type($type), $properties);
 }

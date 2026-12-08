@@ -11,6 +11,9 @@ namespace Fga\UsersetTree;
  */
 final readonly class Computed
 {
+    /**
+     * @param non-empty-string $userset
+     */
     public function __construct(
         public string $userset,
     ) {}

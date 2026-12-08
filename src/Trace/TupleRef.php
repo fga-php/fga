@@ -11,6 +11,13 @@ namespace Fga\Trace;
  */
 final readonly class TupleRef
 {
+    /**
+     * @param non-empty-string $subjectType
+     * @param non-empty-string $subjectId
+     * @param non-empty-string $relation
+     * @param non-empty-string $objectType
+     * @param non-empty-string $objectId
+     */
     public function __construct(
         public string $subjectType,
         public string $subjectId,

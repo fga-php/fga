@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Refined PHPDoc types for non-empty identifiers and action names, non-negative pagination
+  and expand values, typed trace and userset values, and exact serialization shapes.
+- Moved runtime validation into the module factory and parser functions (`of`, `parse`,
+  `userset`, `wildcard`, `request`, `info`, and `set`). Value object constructors keep their
+  promoted properties and now describe already-validated values.
+
 ## [0.3.0] - 2026-12-07
 
 ### Changed

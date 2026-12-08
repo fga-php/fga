@@ -13,6 +13,9 @@ namespace Fga\UsersetTree;
  */
 final readonly class UsersetTreeNode
 {
+    /**
+     * @param non-empty-string $name
+     */
     public function __construct(
         public string $name,
         public ?Leaf $leaf = null,

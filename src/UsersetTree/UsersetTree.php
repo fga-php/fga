@@ -7,6 +7,8 @@ namespace Fga\UsersetTree;
 /**
  * The root of an OpenFGA-compatible expand response.
  *
+ * Prefer `Fga\UsersetTree\from_array()` when hydrating wire data.
+ *
  * @api
  */
 final readonly class UsersetTree

@@ -6,31 +6,33 @@ namespace Fga\Internal\Type;
 
 use Psl\Type;
 
+use const PHP_INT_MAX;
+
 /**
  * @internal
  *
  * The shape of an explain trace.
  *
  * @return Type\TypeInterface<array{
- *     object: string,
- *     relation: string,
- *     subject?: string,
+ *     object: non-empty-string,
+ *     relation: non-empty-string,
+ *     subject?: non-empty-string,
  *     result?: bool,
- *     root?: null|array<array-key, mixed>,
+ *     root?: null|array<string, mixed>,
  *     truncated?: bool,
- *     node_count?: int,
+ *     node_count?: int<0, max>,
  * }>
  */
 function trace(): Type\TypeInterface
 {
     return Type\shape([
-        'object' => Type\string(),
-        'relation' => Type\string(),
-        'subject' => Type\optional(Type\string()),
+        'object' => Type\non_empty_string(),
+        'relation' => Type\non_empty_string(),
+        'subject' => Type\optional(Type\non_empty_string()),
         'result' => Type\optional(Type\bool()),
         'root' => Type\optional(Type\nullable(Type\dict(Type\string(), Type\mixed()))),
         'truncated' => Type\optional(Type\bool()),
-        'node_count' => Type\optional(Type\int()),
+        'node_count' => Type\optional(Type\int_range(0, PHP_INT_MAX)),
     ], allowUnknownFields: true);
 }
 
@@ -40,18 +42,18 @@ function trace(): Type\TypeInterface
  * The shape of one explain tree node.
  *
  * @return Type\TypeInterface<array{
- *     type: string,
+ *     type: non-empty-string,
  *     label?: string,
- *     evidence?: list<array<array-key, mixed>>,
- *     children?: list<array<array-key, mixed>>,
- *     users?: list<array<array-key, mixed>>,
+ *     evidence?: list<array<string, mixed>>,
+ *     children?: list<array<string, mixed>>,
+ *     users?: list<array<string, mixed>>,
  *     result?: bool,
  * }>
  */
 function trace_node(): Type\TypeInterface
 {
     return Type\shape([
-        'type' => Type\string(),
+        'type' => Type\non_empty_string(),
         'label' => Type\optional(Type\string()),
         'evidence' => Type\optional(Type\vec(Type\dict(Type\string(), Type\mixed()))),
         'children' => Type\optional(Type\vec(Type\dict(Type\string(), Type\mixed()))),
@@ -64,46 +66,46 @@ function trace_node(): Type\TypeInterface
  * @internal
  *
  * @return Type\TypeInterface<array{
- *     subject_type: string,
- *     subject_id: string,
- *     relation: string,
- *     object_type: string,
- *     object_id: string,
+ *     subject_type: non-empty-string,
+ *     subject_id: non-empty-string,
+ *     relation: non-empty-string,
+ *     object_type: non-empty-string,
+ *     object_id: non-empty-string,
  * }>
  */
 function tuple_ref(): Type\TypeInterface
 {
     return Type\shape([
-        'subject_type' => Type\string(),
-        'subject_id' => Type\string(),
-        'relation' => Type\string(),
-        'object_type' => Type\string(),
-        'object_id' => Type\string(),
+        'subject_type' => Type\non_empty_string(),
+        'subject_id' => Type\non_empty_string(),
+        'relation' => Type\non_empty_string(),
+        'object_type' => Type\non_empty_string(),
+        'object_id' => Type\non_empty_string(),
     ], allowUnknownFields: true);
 }
 
 /**
  * @internal
  *
- * @return Type\TypeInterface<array{type: string, id: string}>
+ * @return Type\TypeInterface<array{type: non-empty-string, id: non-empty-string}>
  */
 function subject_ref(): Type\TypeInterface
 {
     return Type\shape([
-        'type' => Type\string(),
-        'id' => Type\string(),
+        'type' => Type\non_empty_string(),
+        'id' => Type\non_empty_string(),
     ], allowUnknownFields: true);
 }
 
 /**
  * @internal
  *
- * @return Type\TypeInterface<array{users: list<string>, users_truncated?: bool}>
+ * @return Type\TypeInterface<array{users: list<non-empty-string>, users_truncated?: bool}>
  */
 function users(): Type\TypeInterface
 {
     return Type\shape([
-        'users' => Type\vec(Type\string()),
+        'users' => Type\vec(Type\non_empty_string()),
         'users_truncated' => Type\optional(Type\bool()),
     ], allowUnknownFields: true);
 }
@@ -111,12 +113,12 @@ function users(): Type\TypeInterface
 /**
  * @internal
  *
- * @return Type\TypeInterface<array{userset: string}>
+ * @return Type\TypeInterface<array{userset: non-empty-string}>
  */
 function computed(): Type\TypeInterface
 {
     return Type\shape([
-        'userset' => Type\string(),
+        'userset' => Type\non_empty_string(),
     ], allowUnknownFields: true);
 }
 
@@ -124,14 +126,14 @@ function computed(): Type\TypeInterface
  * @internal
  *
  * @return Type\TypeInterface<array{
- *     tupleset: string,
- *     computed?: list<array<array-key, mixed>>,
+ *     tupleset: non-empty-string,
+ *     computed?: list<array<string, mixed>>,
  * }>
  */
 function tuple_to_userset(): Type\TypeInterface
 {
     return Type\shape([
-        'tupleset' => Type\string(),
+        'tupleset' => Type\non_empty_string(),
         'computed' => Type\optional(Type\vec(Type\dict(Type\string(), Type\mixed()))),
     ], allowUnknownFields: true);
 }
@@ -140,8 +142,8 @@ function tuple_to_userset(): Type\TypeInterface
  * @internal
  *
  * @return Type\TypeInterface<array{
- *     base?: null|array<array-key, mixed>,
- *     subtract?: null|array<array-key, mixed>,
+ *     base?: null|array<string, mixed>,
+ *     subtract?: null|array<string, mixed>,
  * }>
  */
 function difference(): Type\TypeInterface
@@ -155,7 +157,7 @@ function difference(): Type\TypeInterface
 /**
  * @internal
  *
- * @return Type\TypeInterface<array{nodes?: list<array<array-key, mixed>>}>
+ * @return Type\TypeInterface<array{nodes?: list<array<string, mixed>>}>
  */
 function nodes(): Type\TypeInterface
 {
@@ -168,9 +170,9 @@ function nodes(): Type\TypeInterface
  * @internal
  *
  * @return Type\TypeInterface<array{
- *     users?: null|array<array-key, mixed>,
- *     computed?: null|array<array-key, mixed>,
- *     tuple_to_userset?: null|array<array-key, mixed>,
+ *     users?: null|array<string, mixed>,
+ *     computed?: null|array<string, mixed>,
+ *     tuple_to_userset?: null|array<string, mixed>,
  * }>
  */
 function leaf(): Type\TypeInterface
@@ -186,17 +188,17 @@ function leaf(): Type\TypeInterface
  * @internal
  *
  * @return Type\TypeInterface<array{
- *     name: string,
- *     leaf?: null|array<array-key, mixed>,
- *     difference?: null|array<array-key, mixed>,
- *     union?: null|array<array-key, mixed>,
- *     intersection?: null|array<array-key, mixed>,
+ *     name: non-empty-string,
+ *     leaf?: null|array<string, mixed>,
+ *     difference?: null|array<string, mixed>,
+ *     union?: null|array<string, mixed>,
+ *     intersection?: null|array<string, mixed>,
  * }>
  */
 function userset_tree_node(): Type\TypeInterface
 {
     return Type\shape([
-        'name' => Type\string(),
+        'name' => Type\non_empty_string(),
         'leaf' => Type\optional(Type\nullable(Type\dict(Type\string(), Type\mixed()))),
         'difference' => Type\optional(Type\nullable(Type\dict(Type\string(), Type\mixed()))),
         'union' => Type\optional(Type\nullable(Type\dict(Type\string(), Type\mixed()))),
@@ -207,7 +209,7 @@ function userset_tree_node(): Type\TypeInterface
 /**
  * @internal
  *
- * @return Type\TypeInterface<array{root?: null|array<array-key, mixed>}>
+ * @return Type\TypeInterface<array{root?: null|array<string, mixed>}>
  */
 function userset_tree(): Type\TypeInterface
 {

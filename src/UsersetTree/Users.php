@@ -12,7 +12,7 @@ namespace Fga\UsersetTree;
 final readonly class Users
 {
     /**
-     * @param list<string> $users
+     * @param list<non-empty-string> $users
      */
     public function __construct(
         public array $users,

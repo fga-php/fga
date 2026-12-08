@@ -22,7 +22,7 @@ use function substr;
  */
 function of(string $type, string|int $id, array $properties = []): Subject
 {
-    return new Subject($type, (string) $id, $properties);
+    return new Subject(Fga\Internal\Validation\type($type), Fga\Internal\Validation\id($id), $properties);
 }
 
 /**
@@ -40,7 +40,11 @@ function parse(string $value, array $properties = []): Subject
         throw new InvalidArgumentException(sprintf('Invalid FGA subject reference "%s"; expected "type:id".', $value));
     }
 
-    return new Subject(substr($value, 0, $separator), substr($value, $separator + 1), $properties);
+    return new Subject(
+        Fga\Internal\Validation\type(substr($value, 0, $separator)),
+        Fga\Internal\Validation\id(substr($value, $separator + 1)),
+        $properties,
+    );
 }
 
 /**
@@ -52,7 +56,7 @@ function parse(string $value, array $properties = []): Subject
  */
 function type(string $type, array $properties = []): SubjectType
 {
-    return new SubjectType($type, $properties);
+    return new SubjectType(Fga\Internal\Validation\type($type), $properties);
 }
 
 /**
@@ -64,9 +68,11 @@ function type(string $type, array $properties = []): SubjectType
  */
 function userset(string $type, string|int $id, string $relation, array $properties = []): Subject
 {
-    Fga\Internal\Validation\relation($relation);
-
-    return new Subject($type, (string) $id . '#' . $relation, $properties);
+    return new Subject(
+        Fga\Internal\Validation\type($type),
+        Fga\Internal\Validation\id($id) . '#' . Fga\Internal\Validation\relation($relation),
+        $properties,
+    );
 }
 
 /**
@@ -78,11 +84,13 @@ function userset(string $type, string|int $id, string $relation, array $properti
  */
 function wildcard(string $type, array $properties = []): Subject
 {
-    return new Subject($type, '*', $properties);
+    return new Subject(Fga\Internal\Validation\type($type), '*', $properties);
 }
 
 /**
  * Whether the subject is a wildcard.
+ *
+ * @assert-if-true '*' $subject->id
  *
  * @api
  */

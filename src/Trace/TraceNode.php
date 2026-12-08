@@ -15,6 +15,7 @@ namespace Fga\Trace;
 final readonly class TraceNode
 {
     /**
+     * @param non-empty-string $type
      * @param list<TupleRef> $evidence
      * @param list<TraceNode> $children
      * @param list<SubjectRef> $users

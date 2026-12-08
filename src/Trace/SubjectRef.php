@@ -11,6 +11,10 @@ namespace Fga\Trace;
  */
 final readonly class SubjectRef
 {
+    /**
+     * @param non-empty-string $type
+     * @param non-empty-string $id
+     */
     public function __construct(
         public string $type,
         public string $id,

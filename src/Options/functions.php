@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fga\Options;
 
+use Fga;
 use Fga\Action\Action;
 use Fga\Resource\Resource;
 use Fga\Subject\Subject;
@@ -30,5 +31,5 @@ function of(array $contextualTuples = [], array $extensions = []): RequestOption
  */
 function contextual_tuple(Subject $subject, Action|string $action, Resource $resource): ContextualTuple
 {
-    return new ContextualTuple($subject, is_string($action) ? new Action($action) : $action, $resource);
+    return new ContextualTuple($subject, is_string($action) ? Fga\Action\of($action) : $action, $resource);
 }

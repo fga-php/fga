@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Fga\Action;
 
+use Fga;
+
+use function sprintf;
+
 /**
  * Create an action.
  *
@@ -13,5 +17,8 @@ namespace Fga\Action;
  */
 function of(string $name, array $properties = []): Action
 {
-    return new Action($name, $properties);
+    return new Action(
+        Fga\Internal\Validation\non_empty_string($name, sprintf('Invalid FGA action name "%s".', $name)),
+        $properties,
+    );
 }

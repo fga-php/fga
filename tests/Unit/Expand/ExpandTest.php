@@ -6,6 +6,7 @@ namespace Fga\Tests\Unit\Expand;
 
 use Fga;
 use Fga\Options\RequestOptions;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 final class ExpandTest extends TestCase
@@ -23,5 +24,12 @@ final class ExpandTest extends TestCase
         self::assertSame('user', $request->subjectType);
         self::assertSame(50, $request->maxLeaf);
         self::assertSame($options, $request->options);
+    }
+
+    public function testItRejectsANegativeMaxLeaf(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        Fga\Expand\request(Fga\Resource\of('document', '1'), Fga\Action\of('can_read'), maxLeaf: -1);
     }
 }

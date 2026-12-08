@@ -12,6 +12,7 @@ namespace Fga\UsersetTree;
 final readonly class TupleToUserset
 {
     /**
+     * @param non-empty-string $tupleset
      * @param list<Computed> $computed
      */
     public function __construct(

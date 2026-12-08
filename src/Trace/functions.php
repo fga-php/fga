@@ -12,7 +12,7 @@ use function is_array;
 /**
  * Hydrate a trace from the wire format.
  *
- * @param array<array-key, mixed> $data
+ * @param array<string, mixed> $data
  *
  * @api
  */
@@ -35,7 +35,28 @@ function from_array(array $data): Trace
 /**
  * Serialize a trace to the wire format.
  *
- * @return array<string, mixed>
+ * @return array{
+ *     object: non-empty-string,
+ *     relation: non-empty-string,
+ *     truncated: bool,
+ *     node_count: int<0, max>,
+ *     subject?: non-empty-string,
+ *     result?: bool,
+ *     root?: array{
+ *         type: non-empty-string,
+ *         label?: string,
+ *         evidence?: list<array{
+ *             subject_type: non-empty-string,
+ *             subject_id: non-empty-string,
+ *             relation: non-empty-string,
+ *             object_type: non-empty-string,
+ *             object_id: non-empty-string,
+ *         }>,
+ *         children?: list<array<string, mixed>>,
+ *         users?: list<array{type: non-empty-string, id: non-empty-string}>,
+ *         result?: bool,
+ *     },
+ * }
  *
  * @api
  */
@@ -66,7 +87,7 @@ function to_array(Trace $trace): array
 /**
  * Hydrate a trace node from the wire format.
  *
- * @param array<array-key, mixed> $data
+ * @param array<string, mixed> $data
  *
  * @api
  */
@@ -87,7 +108,20 @@ function node_from_array(array $data): TraceNode
 /**
  * Serialize a trace node to the wire format.
  *
- * @return array<string, mixed>
+ * @return array{
+ *     type: non-empty-string,
+ *     label?: string,
+ *     evidence?: list<array{
+ *         subject_type: non-empty-string,
+ *         subject_id: non-empty-string,
+ *         relation: non-empty-string,
+ *         object_type: non-empty-string,
+ *         object_id: non-empty-string,
+ *     }>,
+ *     children?: list<array<string, mixed>>,
+ *     users?: list<array{type: non-empty-string, id: non-empty-string}>,
+ *     result?: bool,
+ * }
  *
  * @api
  */
@@ -121,7 +155,7 @@ function node_to_array(TraceNode $node): array
 /**
  * Hydrate a tuple reference from the wire format.
  *
- * @param array<array-key, mixed> $data
+ * @param array<string, mixed> $data
  *
  * @api
  */
@@ -141,7 +175,13 @@ function tuple_from_array(array $data): TupleRef
 /**
  * Serialize a tuple reference to the wire format.
  *
- * @return array<string, string>
+ * @return array{
+ *     subject_type: non-empty-string,
+ *     subject_id: non-empty-string,
+ *     relation: non-empty-string,
+ *     object_type: non-empty-string,
+ *     object_id: non-empty-string,
+ * }
  *
  * @api
  */
@@ -159,7 +199,7 @@ function tuple_to_array(TupleRef $tuple): array
 /**
  * Hydrate a subject reference from the wire format.
  *
- * @param array<array-key, mixed> $data
+ * @param array<string, mixed> $data
  *
  * @api
  */
@@ -173,7 +213,7 @@ function subject_from_array(array $data): SubjectRef
 /**
  * Serialize a subject reference to the wire format.
  *
- * @return array{type: string, id: string}
+ * @return array{type: non-empty-string, id: non-empty-string}
  *
  * @api
  */
