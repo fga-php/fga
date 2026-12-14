@@ -39,21 +39,6 @@ function request(
 }
 
 /**
- * Create a batch evaluation request.
- *
- * @param list<Evaluation> $evaluations
- *
- * @api
- */
-function batch(
-    array $evaluations,
-    RequestOptions $options = new RequestOptions(),
-    EvaluationsSemantic $semantic = EvaluationsSemantic::ExecuteAll,
-): EvaluationsRequest {
-    return new EvaluationsRequest($evaluations, $options, $semantic);
-}
-
-/**
  * Create an allowed decision.
  *
  * @param array<string, mixed> $context
@@ -84,19 +69,7 @@ function deny(array $context = []): Decision
  *
  * @api
  */
-function decide(bool $decision, array $context = []): Decision
+function decide(bool $allowed, array $context = []): Decision
 {
-    return new Decision($decision, $context);
-}
-
-/**
- * Create a batch result.
- *
- * @param list<Decision> $decisions
- *
- * @api
- */
-function result(array $decisions): EvaluationsResult
-{
-    return new EvaluationsResult($decisions);
+    return new Decision($allowed, $context);
 }

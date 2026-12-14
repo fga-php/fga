@@ -2,19 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Fga\Evaluation;
+namespace Fga\Evaluation\Batch;
+
+use Fga\Evaluation\Decision;
 
 /**
  * The decisions for a batch of evaluations, in request order.
  *
  * @api
  */
-final readonly class EvaluationsResult
+final readonly class BatchResult
 {
     /**
-     * @param list<Decision> $evaluations
+     * @param list<Decision> $decisions
      */
     public function __construct(
-        public array $evaluations,
+        public array $decisions,
     ) {}
 }

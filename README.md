@@ -7,7 +7,7 @@ This package defines the vocabulary shared by FGA drivers and integrations:
 - `Fga\Evaluator` for single and batch authorization evaluations.
 - Optional capability contracts for search, explain, expand, and SQL access filters.
 - Immutable request and response objects such as `Fga\Evaluation\EvaluationRequest`,
-  `Fga\Decision`, `Fga\Page\PageRequest`, and `Fga\Options\RequestOptions`.
+  `Fga\Evaluation\Decision`, `Fga\Page\PageRequest`, and `Fga\Options\RequestOptions`.
 - `Fga\Testing\FakeEvaluator` for tests that must not touch a real authorization backend.
 
 The model is backend-neutral. Melange, OpenFGA, and an AuthZEN adapter can all implement
@@ -33,7 +33,7 @@ $decision = $evaluator->evaluate(
     Fga\Evaluation\request($alice, $read, $document),
 );
 
-if ($decision->decision) {
+if ($decision->allowed) {
     // ...
 }
 ```
@@ -66,12 +66,12 @@ a valid FGA relation.
 
 ```php
 $result = $evaluator->evaluateAll(
-    Fga\Evaluation\batch(
+    Fga\Evaluation\Batch\request(
         [
             Fga\Evaluation\of($alice, $read, $document),
             Fga\Evaluation\of($alice, Fga\Action\of('can_write'), $document),
         ],
-        semantic: Fga\Evaluation\EvaluationsSemantic::DenyOnFirstDeny,
+        semantic: Fga\Evaluation\Batch\BatchSemantic::DenyOnFirstDeny,
     ),
 );
 ```
@@ -185,7 +185,7 @@ $pdo->query("SELECT * FROM documents WHERE id::text IN ({$set->sql})", $set->bin
 $fake = Fga\Testing\fake()
     ->allow($alice, $read, $document);
 
-$fake->evaluate(Fga\Evaluation\request($alice, $read, $document))->decision; // true
+$fake->evaluate(Fga\Evaluation\request($alice, $read, $document))->allowed; // true
 $fake->assertEvaluated($alice, $read, $document);
 ```
 

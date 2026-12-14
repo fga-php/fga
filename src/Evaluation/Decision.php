@@ -15,7 +15,7 @@ final readonly class Decision
      * @param array<string, mixed> $context
      */
     public function __construct(
-        public bool $decision,
+        public bool $allowed,
         public array $context = [],
     ) {}
 }

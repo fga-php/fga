@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Fga\Evaluation;
+namespace Fga\Evaluation\Batch;
 
 /**
  * How a batch of evaluations is executed.
  *
  * @api
  */
-enum EvaluationsSemantic: string
+enum BatchSemantic: string
 {
     case ExecuteAll = 'execute_all';
     case DenyOnFirstDeny = 'deny_on_first_deny';

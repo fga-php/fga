@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Fga\Tests\Unit\Evaluation;
 
 use Fga;
-use Fga\Evaluation\EvaluationsSemantic;
 use Fga\Options\RequestOptions;
 use PHPUnit\Framework\TestCase;
 
@@ -39,41 +38,10 @@ final class EvaluationTest extends TestCase
         self::assertSame($options, $request->options);
     }
 
-    public function testItCreatesABatchRequest(): void
-    {
-        $first = Fga\Evaluation\of(
-            Fga\Subject\of('user', 'alice'),
-            Fga\Action\of('can_read'),
-            Fga\Resource\of('document', '1'),
-        );
-        $options = new RequestOptions();
-
-        $request = Fga\Evaluation\batch([$first], $options, EvaluationsSemantic::DenyOnFirstDeny);
-
-        self::assertSame([$first], $request->evaluations);
-        self::assertSame($options, $request->options);
-        self::assertSame(EvaluationsSemantic::DenyOnFirstDeny, $request->semantic);
-    }
-
     public function testItCreatesDecisions(): void
     {
-        self::assertTrue(Fga\Evaluation\allow()->decision);
-        self::assertFalse(Fga\Evaluation\deny()->decision);
+        self::assertTrue(Fga\Evaluation\allow()->allowed);
+        self::assertFalse(Fga\Evaluation\deny()->allowed);
         self::assertSame(['reason' => 'x'], Fga\Evaluation\decide(true, ['reason' => 'x'])->context);
-    }
-
-    public function testItCreatesABatchResult(): void
-    {
-        $decision = Fga\Evaluation\allow();
-        $result = Fga\Evaluation\result([$decision]);
-
-        self::assertSame([$decision], $result->evaluations);
-    }
-
-    public function testSemanticValues(): void
-    {
-        self::assertSame('execute_all', EvaluationsSemantic::ExecuteAll->value);
-        self::assertSame('deny_on_first_deny', EvaluationsSemantic::DenyOnFirstDeny->value);
-        self::assertSame('permit_on_first_permit', EvaluationsSemantic::PermitOnFirstPermit->value);
     }
 }

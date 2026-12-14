@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Fga;
 
+use Fga\Evaluation\Batch\BatchRequest;
+use Fga\Evaluation\Batch\BatchResult;
 use Fga\Evaluation\Decision;
 use Fga\Evaluation\EvaluationRequest;
-use Fga\Evaluation\EvaluationsRequest;
-use Fga\Evaluation\EvaluationsResult;
 use NoDiscard;
 
 /**
@@ -30,5 +30,5 @@ interface Evaluator
      * Evaluate several independent requests in one backend call when supported.
      */
     #[NoDiscard]
-    public function evaluateAll(EvaluationsRequest $request): EvaluationsResult;
+    public function evaluateAll(BatchRequest $request): BatchResult;
 }

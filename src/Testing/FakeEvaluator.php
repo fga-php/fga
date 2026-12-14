@@ -8,12 +8,12 @@ use Fga\Access\AccessSet;
 use Fga\AccessFilter;
 use Fga\Action\Action;
 use Fga\ActionSearcher;
+use Fga\Evaluation\Batch\BatchRequest;
+use Fga\Evaluation\Batch\BatchResult;
+use Fga\Evaluation\Batch\BatchSemantic;
 use Fga\Evaluation\Decision;
 use Fga\Evaluation\Evaluation;
 use Fga\Evaluation\EvaluationRequest;
-use Fga\Evaluation\EvaluationsRequest;
-use Fga\Evaluation\EvaluationsResult;
-use Fga\Evaluation\EvaluationsSemantic;
 use Fga\Evaluator;
 use Fga\Exception\UnsupportedOperation;
 use Fga\Expand\ExpandRequest;
@@ -201,7 +201,7 @@ final class FakeEvaluator implements
 
     #[NoDiscard]
     #[Override]
-    public function evaluateAll(EvaluationsRequest $request): EvaluationsResult
+    public function evaluateAll(BatchRequest $request): BatchResult
     {
         $decisions = [];
 
@@ -211,16 +211,16 @@ final class FakeEvaluator implements
             $decision = new Decision($this->decide($evaluation));
             $decisions[] = $decision;
 
-            if ($request->semantic === EvaluationsSemantic::DenyOnFirstDeny && !$decision->decision) {
+            if ($request->semantic === BatchSemantic::DenyOnFirstDeny && !$decision->allowed) {
                 break;
             }
 
-            if ($request->semantic === EvaluationsSemantic::PermitOnFirstPermit && $decision->decision) {
+            if ($request->semantic === BatchSemantic::PermitOnFirstPermit && $decision->allowed) {
                 break;
             }
         }
 
-        return new EvaluationsResult($decisions);
+        return new BatchResult($decisions);
     }
 
     #[Override]

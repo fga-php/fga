@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Split batch evaluation into the `Fga\Evaluation\Batch` submodule. `BatchRequest`,
+  `BatchResult`, `BatchSemantic`, and `Fga\Evaluation\Batch\request()`/`result()` replace
+  `EvaluationsRequest`, `EvaluationsResult`, `EvaluationsSemantic`, and
+  `Fga\Evaluation\batch()`/`result()`. `BatchResult::$decisions` replaces
+  `EvaluationsResult::$evaluations`.
+- Renamed `Decision::$decision` to `Decision::$allowed`.
+
 ### Fixed
 
 - `Fga\UsersetTree\flatten_users()` now evaluates intersection and difference nodes

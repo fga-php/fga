@@ -12,6 +12,7 @@ declare(strict_types=1);
         __DIR__ . '/Page/functions.php',
         __DIR__ . '/Options/functions.php',
         __DIR__ . '/Evaluation/functions.php',
+        __DIR__ . '/Evaluation/Batch/functions.php',
         __DIR__ . '/Search/functions.php',
         __DIR__ . '/Expand/functions.php',
         __DIR__ . '/Access/functions.php',

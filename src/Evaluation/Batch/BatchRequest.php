@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Fga\Evaluation;
+namespace Fga\Evaluation\Batch;
 
+use Fga\Evaluation\Evaluation;
 use Fga\Options\RequestOptions;
 
 /**
@@ -11,7 +12,7 @@ use Fga\Options\RequestOptions;
  *
  * @api
  */
-final readonly class EvaluationsRequest
+final readonly class BatchRequest
 {
     /**
      * @param list<Evaluation> $evaluations
@@ -19,6 +20,6 @@ final readonly class EvaluationsRequest
     public function __construct(
         public array $evaluations,
         public RequestOptions $options = new RequestOptions(),
-        public EvaluationsSemantic $semantic = EvaluationsSemantic::ExecuteAll,
+        public BatchSemantic $semantic = BatchSemantic::ExecuteAll,
     ) {}
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Fga\Tests\Unit\Testing;
 
 use Fga;
-use Fga\Evaluation\EvaluationsSemantic;
+use Fga\Evaluation\Batch\BatchSemantic;
 use Fga\Exception\UnsupportedOperation;
 use Fga\Testing\FakeEvaluator;
 use Fga\Trace\Trace;
@@ -36,7 +36,7 @@ final class FakeEvaluatorTest extends TestCase
 
         $decision = $evaluator->evaluate(Fga\Evaluation\request($this->alice, $this->read, $this->document));
 
-        self::assertFalse($decision->decision);
+        self::assertFalse($decision->allowed);
         $evaluator->assertEvaluated($this->alice, $this->read, $this->document);
         $evaluator->assertEvaluationCount(1);
         self::assertCount(1, $evaluator->recordedEvaluations());
@@ -57,12 +57,12 @@ final class FakeEvaluatorTest extends TestCase
             $this->alice,
             $this->read,
             $this->document,
-        ))->decision);
+        ))->allowed);
         self::assertFalse($evaluator->evaluate(Fga\Evaluation\request(
             $this->alice,
             $this->write,
             $this->document,
-        ))->decision);
+        ))->allowed);
     }
 
     public function testGlobalDecisionsApplyToUnknownEvaluations(): void
@@ -71,13 +71,13 @@ final class FakeEvaluatorTest extends TestCase
             new FakeEvaluator()
                 ->allowAll()
                 ->evaluate(Fga\Evaluation\request($this->alice, $this->read, $this->document))
-                ->decision,
+                ->allowed,
         );
         self::assertFalse(
             new FakeEvaluator()
                 ->denyAll()
                 ->evaluate(Fga\Evaluation\request($this->alice, $this->read, $this->document))
-                ->decision,
+                ->allowed,
         );
     }
 
@@ -91,21 +91,21 @@ final class FakeEvaluatorTest extends TestCase
             $this->alice,
             $this->write,
             $this->document,
-        ))->decision);
+        ))->allowed);
     }
 
     public function testItEvaluatesBatches(): void
     {
         $evaluator = new FakeEvaluator()->allow($this->alice, $this->read, $this->document);
 
-        $result = $evaluator->evaluateAll(Fga\Evaluation\batch([
+        $result = $evaluator->evaluateAll(Fga\Evaluation\Batch\request([
             Fga\Evaluation\of($this->alice, $this->read, $this->document),
             Fga\Evaluation\of($this->alice, $this->write, $this->document),
         ]));
 
         self::assertSame(
             [true, false],
-            array_map(static fn(Fga\Evaluation\Decision $decision): bool => $decision->decision, $result->evaluations),
+            array_map(static fn(Fga\Evaluation\Decision $decision): bool => $decision->allowed, $result->decisions),
         );
         $evaluator->assertEvaluationCount(2);
     }
@@ -114,13 +114,13 @@ final class FakeEvaluatorTest extends TestCase
     {
         $evaluator = new FakeEvaluator()->allow($this->alice, $this->read, $this->document);
 
-        $result = $evaluator->evaluateAll(Fga\Evaluation\batch([
+        $result = $evaluator->evaluateAll(Fga\Evaluation\Batch\request([
             Fga\Evaluation\of($this->alice, $this->read, $this->document),
             Fga\Evaluation\of($this->alice, $this->write, $this->document),
             Fga\Evaluation\of($this->alice, $this->read, $this->document),
-        ], semantic: EvaluationsSemantic::DenyOnFirstDeny));
+        ], semantic: BatchSemantic::DenyOnFirstDeny));
 
-        self::assertCount(2, $result->evaluations);
+        self::assertCount(2, $result->decisions);
         $evaluator->assertEvaluationCount(2);
     }
 
@@ -128,14 +128,14 @@ final class FakeEvaluatorTest extends TestCase
     {
         $evaluator = new FakeEvaluator()->allow($this->alice, $this->read, $this->document);
 
-        $result = $evaluator->evaluateAll(Fga\Evaluation\batch([
+        $result = $evaluator->evaluateAll(Fga\Evaluation\Batch\request([
             Fga\Evaluation\of($this->alice, $this->write, $this->document),
             Fga\Evaluation\of($this->alice, $this->read, $this->document),
             Fga\Evaluation\of($this->alice, $this->read, $this->document),
-        ], semantic: EvaluationsSemantic::PermitOnFirstPermit));
+        ], semantic: BatchSemantic::PermitOnFirstPermit));
 
-        self::assertCount(2, $result->evaluations);
-        self::assertTrue($result->evaluations[1]->decision);
+        self::assertCount(2, $result->decisions);
+        self::assertTrue($result->decisions[1]->allowed);
         $evaluator->assertEvaluationCount(2);
     }
 
@@ -303,7 +303,7 @@ final class FakeEvaluatorTest extends TestCase
             $this->alice,
             $this->read,
             $this->document,
-        ))->decision);
+        ))->allowed);
         $evaluator->assertEvaluationCount(1);
     }
 }
