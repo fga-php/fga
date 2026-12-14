@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-14
+
 ### Changed
 
 - Split batch evaluation into the `Fga\Evaluation\Batch` submodule. `BatchRequest`,
